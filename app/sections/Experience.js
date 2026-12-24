@@ -15,7 +15,7 @@ const ExperienceCard = ({ item, mobile = false }) => {
       })}
       className={`${
         mobile
-          ? 'w-full min-h-[460px] p-6'
+          ? 'w-full p-6'
           : 'flex-shrink-0 w-[85vw] md:w-[68vw] lg:w-[52vw] px-8 md:px-12 pt-8 pb-6'
       } experience-card flex flex-col justify-between bg-[#171717] shadow-[0_12px_40px_rgba(0,0,0,0.25)] rounded-3xl overflow-hidden relative`}
     >
@@ -134,17 +134,19 @@ const Experience = () => {
   const [maxTranslateX, setMaxTranslateX] = useState(0);
   const [hasScrollPause, setHasScrollPause] = useState(false);
   const [entryOffset, setEntryOffset] = useState({ x: 0, y: 0 });
+  // Enter while the section rises into view, so it is settled once pinned and
+  // the #experience link lands on content instead of an empty screen.
   const { scrollYProgress: entryProgress } = useScroll({
     target: targetRef,
-    offset: ['start start', 'start -1'],
+    offset: ['start 0.9', 'start start'],
   });
   const entryX = useTransform(entryProgress, [0, 1], [entryOffset.x, 0]);
   const entryY = useTransform(entryProgress, [0, 1], [entryOffset.y, 0]);
   const entryOpacity = useTransform(entryProgress, [0, 0.5], [0, 1]);
-  // Give the exit 100vh while pinned, finishing as the sticky viewport releases.
+  // The exit spans the release: 50vh while pinned, 50vh as the stage scrolls off.
   const { scrollYProgress: exitProgress } = useScroll({
     target: targetRef,
-    offset: ['end 2', 'end end'],
+    offset: ['end 1.5', 'end 0.5'],
   });
   const exitX = useTransform(exitProgress, [0, 1], [0, -entryOffset.x]);
   const exitY = useTransform(exitProgress, [0, 1], [0, -entryOffset.y]);
@@ -184,10 +186,10 @@ const Experience = () => {
     };
   }, []);
 
-  // Of the 550vh pinned scroll: entry 100vh, cards 300vh, pause 50vh, exit 100vh.
+  // Of the 450vh pinned scroll: hold 50vh, cards 300vh, pause 50vh, exit 50vh.
   const x = useTransform(
     scrollYProgress,
-    hasScrollPause ? [0, 2 / 11, 8 / 11, 1] : [0, 1],
+    hasScrollPause ? [0, 1 / 9, 7 / 9, 1] : [0, 1],
     hasScrollPause ? [0, 0, -maxTranslateX, -maxTranslateX] : [0, -maxTranslateX],
   );
 
@@ -272,16 +274,16 @@ const Experience = () => {
     <section
       ref={targetRef}
       id="experience"
-      className="experience-section relative scroll-mt-24 overflow-x-clip bg-[#000] pt-8 lg:h-[650vh]"
+      className="experience-section relative scroll-mt-24 overflow-x-clip bg-[#000] pt-8 lg:h-[550vh] lg:scroll-mt-0 lg:pt-0"
     >
       <div className="experience-static mx-auto max-w-4xl px-5 pt-20 pb-12 lg:hidden">
-        <CompactScrollItem as="h2" preset="heading" className="text-4xl font-black uppercase text-white/60 tracking-tighter leading-none mb-8">
+        <CompactScrollItem as="h2" preset="heading" className="section-title mb-8">
           Journey
         </CompactScrollItem>
 
         <div className="space-y-10">
           <div>
-            <CompactScrollItem as="h3" preset="heading" className="text-white/65 uppercase tracking-[0.3em] font-bold text-sm mb-4">
+            <CompactScrollItem as="h3" preset="heading" className="font-oswald text-xl font-medium text-primary/75 mb-4">
               Experience
             </CompactScrollItem>
             <div className="space-y-6">
@@ -293,7 +295,7 @@ const Experience = () => {
 
           <div>
             <div className="w-full h-px bg-white/10 mb-6" />
-            <CompactScrollItem as="h3" preset="heading" className="text-white/65 uppercase tracking-[0.3em] font-bold text-sm mb-4">
+            <CompactScrollItem as="h3" preset="heading" className="font-oswald text-xl font-medium text-primary/75 mb-4">
               Education
             </CompactScrollItem>
             <EducationCard items={educationItems} mobile />
@@ -316,7 +318,7 @@ const Experience = () => {
           className="experience-content absolute inset-0"
         >
           <div className="experience-journey absolute top-8 md:top-12 left-6 md:left-24 z-50 flex flex-col md:flex-row items-start md:items-center gap-6 pointer-events-none pt-8">
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-black uppercase text-white/30 tracking-tighter leading-none">
+            <h2 className="section-title">
               Journey
             </h2>
           </div>
@@ -326,7 +328,7 @@ const Experience = () => {
             style={{ x }}
             className="experience-track flex gap-8 pl-6 pr-4 md:pl-24 md:pr-10 w-max items-center"
           >
-            <h3 className="text-white/60 uppercase tracking-[0.3em] font-bold text-xl md:text-3xl shrink-0 mx-4 w-fit [writing-mode:vertical-rl] rotate-180">
+            <h3 className="font-oswald text-primary/75 uppercase tracking-[0.08em] font-medium text-4xl shrink-0 mx-4 w-fit [writing-mode:vertical-rl] rotate-180">
               Experience
             </h3>
 
@@ -336,7 +338,7 @@ const Experience = () => {
 
             <div className="flex items-center gap-8 md:gap-16 mx-4">
               <div className="w-[1px] h-32 bg-white/10 shrink-0" />
-              <h3 className="text-white/60 uppercase tracking-[0.3em] font-bold text-xl md:text-3xl shrink-0 w-fit [writing-mode:vertical-rl] rotate-180">
+              <h3 className="font-oswald text-primary/75 uppercase tracking-[0.08em] font-medium text-4xl shrink-0 w-fit [writing-mode:vertical-rl] rotate-180">
                 Education
               </h3>
             </div>

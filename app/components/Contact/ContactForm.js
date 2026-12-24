@@ -60,7 +60,7 @@ export default function ContactForm({ animateEntrance = true }) {
 
     if (!siteKey) {
       setStatus(STATUS.ERROR);
-      setErrorMessage("The contact form is temporarily unavailable. Please try again or use the email link below.");
+      setErrorMessage("The contact form is temporarily unavailable. Please email me directly instead.");
       return;
     }
 
@@ -151,7 +151,7 @@ export default function ContactForm({ animateEntrance = true }) {
         <div className="flex flex-col gap-2">
           <label
             htmlFor="name"
-            className="text-xs font-semibold tracking-[0.16em] text-primary/70 uppercase"
+            className="text-sm font-medium text-primary/80"
           >
             Name
           </label>
@@ -165,14 +165,14 @@ export default function ContactForm({ animateEntrance = true }) {
             value={formData.name}
             onChange={handleChange}
             placeholder="Your name"
-            className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-primary placeholder:text-primary/35 outline-none transition-colors focus:border-accent/60 focus:bg-white/[0.05]"
+            className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3 text-base text-primary placeholder:text-primary/60 transition-colors hover:border-white/20 focus:border-primary/60 focus:bg-white/[0.05]"
           />
         </div>
 
         <div className="flex flex-col gap-2">
           <label
             htmlFor="email"
-            className="text-xs font-semibold tracking-[0.16em] text-primary/70 uppercase"
+            className="text-sm font-medium text-primary/80"
           >
             Email
           </label>
@@ -186,14 +186,14 @@ export default function ContactForm({ animateEntrance = true }) {
             value={formData.email}
             onChange={handleChange}
             placeholder="you@example.com"
-            className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-primary placeholder:text-primary/35 outline-none transition-colors focus:border-accent/60 focus:bg-white/[0.05]"
+            className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3 text-base text-primary placeholder:text-primary/60 transition-colors hover:border-white/20 focus:border-primary/60 focus:bg-white/[0.05]"
           />
         </div>
 
         <div className="flex flex-col gap-2 md:col-span-2">
           <label
             htmlFor="message"
-            className="text-xs font-semibold tracking-[0.16em] text-primary/70 uppercase"
+            className="text-sm font-medium text-primary/80"
           >
             Message
           </label>
@@ -207,9 +207,9 @@ export default function ContactForm({ animateEntrance = true }) {
             value={formData.message}
             onChange={handleChange}
             placeholder="Tell me about your project..."
-            className="resize-none rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-primary placeholder:text-primary/35 outline-none transition-colors focus:border-accent/60 focus:bg-white/[0.05]"
+            className="resize-none rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3 text-base text-primary placeholder:text-primary/60 transition-colors hover:border-white/20 focus:border-primary/60 focus:bg-white/[0.05]"
           />
-          <p className="text-right text-[0.65rem] text-primary/40">
+          <p className="text-right text-xs tabular-nums text-primary/65">
             {formData.message.length}/2000
           </p>
         </div>

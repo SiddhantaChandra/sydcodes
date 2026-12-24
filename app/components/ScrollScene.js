@@ -10,10 +10,17 @@ export default function ScrollScene({ id, children, enableExit = true }) {
   const contentRef = useRef(null);
   const reduceMotion = useReducedMotion();
   const [canPin, setCanPin] = useState(false);
+  // Exit scenes finish leaving half a viewport after the stage unpins, so the
+  // section never scrolls past as an empty screen.
   const { scrollYProgress } = useScroll({
     target: sectionRef,
-    offset: ["start end", "end end"],
+    offset: ["start end", enableExit ? "end center" : "end end"],
   });
+  // Framer Motion hands ["start end", "end end"] opacity to a native "entry"
+  // ViewTimeline, which completes after one viewport on sections taller than the
+  // screen and leaves pinned content invisible. A function transform keeps every
+  // property on the same JS-driven progress.
+  const progress = useTransform(scrollYProgress, (value) => value);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -52,14 +59,14 @@ export default function ScrollScene({ id, children, enableExit = true }) {
       id={id}
       data-pinned={animated}
       data-exit-enabled={enableExit}
-      className="scroll-scene relative w-full scroll-mt-28 bg-[#0f0f0f] lg:scroll-mt-32"
+      className="scroll-scene relative w-full scroll-mt-28 bg-[#0f0f0f] lg:scroll-mt-0"
     >
       <div ref={stageRef} className="scroll-scene-stage">
         <div
           ref={contentRef}
           className="scroll-scene-content section-content mx-auto w-full max-w-4xl px-5 lg:max-w-6xl lg:px-6 2xl:max-w-7xl"
         >
-          {children({ progress: scrollYProgress, animated, enableExit })}
+          {children({ progress, animated, enableExit })}
         </div>
       </div>
     </section>
@@ -81,7 +88,8 @@ export function ScrollSceneItem({
   className = "",
   compactPreset = "group",
 }) {
-  // Entry-only scenes use 200vh; exit scenes add another 100vh.
+  // Both scenes enter over the first 100vh and settle as the stage pins. Exit
+  // scenes then hold for 100vh and leave over the last 100vh.
   // Small stagger offsets stay inside the entry phase so the hold is motionless.
   const entryStart = index * 0.02;
   const entryEnd = enableExit ? 1 / 3 : 1 / 2;

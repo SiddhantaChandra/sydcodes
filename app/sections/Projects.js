@@ -267,61 +267,55 @@ const ProjectImageCarousel = ({ images, title, projectIndex = 0, desktop = false
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {reduceMotion ? (
-        <Image
-          src={images[currentIndex]}
-          alt={`${title} preview ${currentIndex + 1}`}
-          fill
-          className="object-cover object-top"
-          unoptimized
-          loading="eager"
-          fetchPriority={projectIndex === 0 && currentIndex === 0 ? "high" : "low"}
-        />
-      ) : (
-        <AnimatePresence initial={false} mode="sync" custom={direction}>
-          <motion.div
-            key={currentIndex}
-            custom={direction}
-            variants={slideVariants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={slideTransition}
-            drag={images.length > 1 ? "x" : false}
-            dragConstraints={{ left: 0, right: 0 }}
-            dragDirectionLock
-            dragElastic={0.05}
-            onDragEnd={handleDragEnd}
-            className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing"
-          >
-            <Image
-              src={images[currentIndex]}
-              alt={`${title} preview ${currentIndex + 1}`}
-              fill
-              className="object-cover object-top"
-              draggable={false}
-              unoptimized
-              loading="eager"
-              fetchPriority={projectIndex === 0 && currentIndex === 0 ? "high" : "low"}
-            />
-          </motion.div>
-        </AnimatePresence>
-      )}
+      {/* Same markup for every motion preference, so it always matches the server HTML. */}
+      <AnimatePresence initial={false} mode="sync" custom={direction}>
+        <motion.div
+          key={currentIndex}
+          custom={direction}
+          variants={slideVariants}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={reduceMotion ? { duration: 0 } : slideTransition}
+          drag={images.length > 1 ? "x" : false}
+          dragConstraints={{ left: 0, right: 0 }}
+          dragDirectionLock
+          dragElastic={0.05}
+          onDragEnd={handleDragEnd}
+          className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing"
+        >
+          <Image
+            src={images[currentIndex]}
+            alt={`${title} preview ${currentIndex + 1}`}
+            fill
+            className="object-cover object-top"
+            draggable={false}
+            unoptimized
+            loading="eager"
+            fetchPriority={projectIndex === 0 && currentIndex === 0 ? "high" : "low"}
+          />
+        </motion.div>
+      </AnimatePresence>
 
       {images.length > 1 && (
-        <div className="absolute bottom-3 right-3 z-10 flex items-center gap-1.5">
+        <div className="absolute right-2 bottom-2 z-10 flex items-center rounded-full bg-black/70 px-1.5">
           {images.map((_, i) => (
             <button
               key={i}
               type="button"
               aria-label={`Show ${title} image ${i + 1}`}
+              aria-current={i === currentIndex}
               onClick={() => goTo(i)}
-              className={`h-2 rounded-full transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                i === currentIndex
-                  ? "w-5 bg-accent"
-                  : "w-2 bg-white/50 hover:bg-white/80"
-              }`}
-            />
+              className="group/dot flex h-7 min-w-6 cursor-pointer items-center justify-center rounded-full"
+            >
+              <span
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  i === currentIndex
+                    ? "w-5 bg-accent"
+                    : "w-2 bg-white/60 group-hover/dot:bg-white"
+                }`}
+              />
+            </button>
           ))}
         </div>
       )}
@@ -383,7 +377,7 @@ const ProjectCardContent = ({ project, projectIndex = 0, showTech = true }) => (
             href={project.github}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-white/90 bg-white px-4 py-2 text-sm font-medium text-[#0a0a0a] transition-colors duration-300 hover:bg-white/90"
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-primary/40 px-4 py-2 text-sm font-medium text-primary transition-colors duration-300 hover:border-primary hover:bg-primary/10"
           >
             <GithubLogo size={16} weight="fill" aria-hidden="true" />
             GitHub
@@ -549,15 +543,8 @@ const Projects = () => {
 
   const activeProject = projects[displayProjectIndex];
   const shouldShowStack = displayProjectIndex !== -1;
-  const visibleDesktopTech = shouldShowStack
-    ? [
-      ...new Set(
-        projects
-          .slice(0, displayProjectIndex + 1)
-          .flatMap((project) => project.tech),
-      ),
-    ]
-    : [];
+  // Only the project on screen: a running total credits earlier stacks to it.
+  const visibleDesktopTech = shouldShowStack ? activeProject.tech : [];
 
   return (
     <section
@@ -567,12 +554,7 @@ const Projects = () => {
     >
       <div className="section-content relative mx-auto max-w-4xl px-5 pt-16 pb-16 lg:max-w-6xl lg:pt-12 xl:pt-14 2xl:max-w-7xl lg:px-6 xl:pb-0">
         <CompactScrollItem preset="heading" className="projects-static mb-10 lg:hidden">
-          <p className="mb-4 text-sm font-semibold tracking-[0.18em] text-accent uppercase">
-            Selected Work
-          </p>
-          <h2 className="max-w-md text-4xl font-bold leading-tight text-primary md:text-5xl">
-            Projects
-          </h2>
+          <h2 className="section-title">Projects</h2>
           <p className="mt-4 max-w-xl text-base text-primary/80">
             Projects that reflect how I build software - scalable backends, polished interfaces, and attention to detail.
           </p>
@@ -600,21 +582,16 @@ const Projects = () => {
           <div className="projects-sticky sticky top-24 flex min-h-[calc(100vh-8rem)] items-start">
             <div className="mx-auto grid w-full gap-8 lg:grid-cols-[minmax(0,0.65fr)_minmax(0,1.15fr)] xl:gap-10">
               <div tabIndex={0} aria-label="Project summary and technologies" className="projects-summary max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain">
-                <p className="projects-eyebrow mb-4 text-sm font-semibold tracking-[0.18em] text-accent uppercase">
-                  Selected Work
-                </p>
-                <h2 className="max-w-md text-4xl font-bold leading-tight text-primary md:text-5xl">
-                  Projects
-                </h2>
+                <h2 className="section-title">Projects</h2>
                 <p className="projects-intro mt-4 max-w-md text-base text-primary/80">
                   Projects that reflect how I build software - scalable backends, polished interfaces, and attention to detail.
                 </p>
 
                 {shouldShowStack ? (
                   <div className="projects-tech-group mt-6">
-                    <p className="projects-stack-label mb-4 text-xs font-semibold tracking-[0.18em] text-primary/80 uppercase">
-                      Project Stack
-                    </p>
+                    <h3 className="projects-stack-label mb-3 text-sm font-medium text-primary/75">
+                      Built with
+                    </h3>
                     <div className="projects-tech flex max-w-md flex-wrap gap-2.5">
                       <AnimatePresence initial={false}>
                         {visibleDesktopTech.map((tech) => (

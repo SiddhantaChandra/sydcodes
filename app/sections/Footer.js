@@ -89,7 +89,7 @@ export default function Footer() {
                   <li key={link.id}>
                     <Link
                       href={`#${link.id}`}
-                      className="text-sm font-semibold text-primary/75 transition-colors duration-200 hover:text-accent"
+                      className="inline-block py-2 text-sm font-semibold text-primary/75 transition-colors duration-200 hover:text-primary"
                     >
                       {link.label}
                     </Link>
@@ -103,7 +103,7 @@ export default function Footer() {
               type="button"
               onClick={scrollToTop}
               aria-label="Back to top"
-              className="group flex items-center gap-2 rounded-full border border-primary/15 px-4 py-2 text-sm font-semibold text-primary/75 transition-all duration-200 hover:border-accent/40 hover:text-accent"
+              className="group flex items-center gap-2 rounded-full border border-primary/15 px-4 py-2 text-sm font-semibold text-primary/75 transition-all duration-200 hover:border-primary/50 hover:text-primary"
             >
               Top
               <ArrowUp
@@ -122,7 +122,7 @@ export default function Footer() {
             viewport={disableItemMotion ? undefined : itemMotion.viewport}
             style={isCompact ? { y: 0, opacity: 1 } : undefined}
           >
-            <p className="text-xs font-medium text-primary/45">
+            <p className="text-xs font-medium text-primary/70">
               © {new Date().getFullYear()} Siddhanta Chandra. All rights reserved.
             </p>
           </motion.div>
