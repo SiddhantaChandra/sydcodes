@@ -1,0 +1,29 @@
+.section { position: relative; background: #000; color: #e7d5c3; }
+.title { padding-block: 6rem 2rem; }
+/* Panels stack on every screen. A panel taller than the viewport scrolls to its end before it sticks. */
+.panel { position: sticky; top: min(0px, calc(100svh - var(--panel-height, 999999px))); min-height: 100svh; display: flex; align-items: center; padding-block: 6rem 3.5rem; background: var(--bg); color: var(--ink); }
+.a { --bg: #b52b2c; --ink: #fff; --line: rgb(255 255 255 / 0.4); }
+.b { --bg: #e7d5c3; --ink: #1c100d; --line: rgb(28 16 13 / 0.3); }
+.c { --bg: #0f0f0f; --ink: #e7d5c3; --line: rgb(231 213 195 / 0.2); }
+.meta { display: flex; align-items: center; gap: 1rem; }
+.logo { width: 3rem; height: 3rem; border-radius: 50%; flex-shrink: 0; }
+.role { font-size: 1.125rem; font-weight: 600; line-height: 1.35; }
+.meta p { font-size: 1rem; line-height: 1.45; }
+.say { margin-top: 1.75rem; font-family: var(--font-oswald), Oswald, sans-serif; font-weight: 500; font-size: clamp(1.75rem, 0.95rem + 2.9vw, 3.75rem); line-height: 1.14; letter-spacing: -0.01em; text-wrap: balance; }
+.list { margin-top: 2rem; display: grid; }
+.list li { border-top: 1px solid var(--line); padding-block: 0.875rem; font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
+.tech { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: 0.9375rem; font-weight: 600; }
+.h3 { font-family: var(--font-oswald), Oswald, sans-serif; font-weight: 500; font-size: clamp(1.75rem, 0.95rem + 2.9vw, 3.75rem); line-height: 1.14; }
+.edu { margin-top: 2rem; }
+.edu li { border-top: 1px solid var(--line); padding-block: 1.25rem; display: grid; gap: 0.25rem 2rem; }
+.eduTitle { font-size: 1.1875rem; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+.edu p { font-size: 1rem; line-height: 1.45; opacity: 0.85; }
+@media (max-width: 767.98px) { .skip { display: none; } }
+@media (min-width: 640px) { .list { grid-template-columns: 1fr 1fr; column-gap: 2rem; } }
+@media (min-width: 1024px) {
+  .list { grid-template-columns: repeat(3, 1fr); column-gap: 2.5rem; }
+  .panel { padding-block: 6.5rem 3rem; }
+  .edu li { grid-template-columns: 8rem minmax(0, 1fr) minmax(0, 1fr); align-items: baseline; padding-block: 1.75rem; }
+  .edu li p:first-child { font-variant-numeric: tabular-nums; }
+  .eduTitle { font-size: 1.5rem; }
+}

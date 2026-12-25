@@ -1,0 +1,127 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { projects } from "./data";
+import { EASE, Highlights, INTRO, ProjectLinks, ProjectTabs, SHOT_RATIO, TechTags, scrollToY } from "./shared";
+
+// Full width, then a pair, then full width again; a leftover single goes full width.
+const isWide = (index, total) => index % 3 === 0 || (index % 3 === 1 && index === total - 1);
+
+export default function WalkthroughVariant() {
+  const chapterRefs = useRef([]);
+  const [active, setActive] = useState(0);
+  const reduceMotion = useReducedMotion();
+  const project = projects[active];
+
+  useEffect(() => {
+    const update = () => {
+      const line = window.innerHeight * 0.5;
+      let current = 0;
+      chapterRefs.current.forEach((chapter, index) => {
+        if (chapter && chapter.getBoundingClientRect().top <= line) current = index;
+      });
+      setActive(current);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  const goTo = (index) => {
+    const top = chapterRefs.current[index].getBoundingClientRect().top + window.scrollY;
+    scrollToY(top - 88);
+  };
+
+  return (
+    <section id="projects" className="relative w-full bg-[#0a0a0a] pt-28 pb-20 lg:pb-28">
+      <div className="mb-8 px-5 lg:mb-14 lg:flex lg:items-end lg:gap-[4vw] lg:pl-[max(3rem,calc((100vw-84rem)/2))]">
+        <h2 className="section-title lg:w-[max(20rem,27vw)] lg:shrink-0">Projects</h2>
+        <p className="mt-4 max-w-md text-base text-primary/80 lg:mt-0">{INTRO}</p>
+      </div>
+      <div className="px-5 lg:grid lg:grid-cols-[minmax(20rem,27vw)_minmax(0,1fr)] lg:gap-[4vw] lg:pr-0 lg:pl-[max(3rem,calc((100vw-84rem)/2))]">
+        <div className="hidden lg:block">
+          <div className="sticky top-22 flex min-h-[calc(100dvh-7rem)] flex-col">
+            <ProjectTabs
+              active={active}
+              onSelect={goTo}
+              className="gap-x-5 text-lg [@media(max-height:800px)]:*:min-h-9"
+              activeClassName="text-primary underline decoration-accent decoration-2 underline-offset-8"
+              idleClassName="text-primary/60 hover:text-primary"
+            />
+            <AnimatePresence initial={false} mode="wait">
+              <motion.div
+                key={project.title}
+                initial={{ opacity: 0, y: reduceMotion ? 0 : 20 }}
+                animate={{ opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE } }}
+                exit={{ opacity: 0, y: reduceMotion ? 0 : -12, transition: { duration: 0.15 } }}
+                className="mt-4"
+              >
+                <p className="text-xl leading-snug font-medium text-primary [@media(max-height:800px)]:text-lg">{project.description}</p>
+                <Highlights project={project} className="mt-4 text-[0.9375rem] leading-normal text-primary/80 marker:text-accent [@media(max-height:800px)]:space-y-1.5 [@media(max-height:800px)]:text-sm" />
+                <ProjectLinks project={project} className="mt-5" />
+              </motion.div>
+            </AnimatePresence>
+            <TechTags
+              tech={project.tech}
+              className="mt-auto min-h-30 content-start pt-6 [@media(max-height:800px)]:gap-1.5 [@media(max-height:800px)]:pt-4"
+              tagClassName="border-primary/20 bg-[#1a1a1a] text-primary/90 [@media(max-height:800px)]:px-2 [@media(max-height:800px)]:py-1"
+            />
+          </div>
+        </div>
+
+        {/* Phones keep one tray of icons under the navbar that reshuffles per chapter. */}
+        <div className="sticky top-19 z-20 -mx-5 mb-6 bg-[#0a0a0a] px-5 py-2.5 lg:hidden">
+          <TechTags tech={project.tech} iconsOnly />
+        </div>
+
+        <div className="space-y-20 lg:space-y-32">
+          {projects.map((chapter, chapterIndex) => (
+            <article
+              key={chapter.title}
+              aria-label={chapter.title}
+              ref={(node) => {
+                chapterRefs.current[chapterIndex] = node;
+              }}
+            >
+              <h3 className="mb-4 font-oswald text-4xl leading-none font-semibold text-balance text-primary uppercase lg:mb-6 lg:text-[clamp(3rem,5vw,5.5rem)] lg:tracking-[-0.015em]">
+                {chapter.title}
+              </h3>
+              <div className="mb-6 lg:hidden">
+                <p className="text-lg leading-snug font-medium text-primary">{chapter.description}</p>
+                <Highlights project={chapter} className="mt-4 text-[0.9375rem] leading-relaxed text-primary/80 marker:text-accent" />
+                <p className="mt-4 text-sm leading-relaxed text-primary/75">Built with {chapter.tech.join(", ")}.</p>
+                <ProjectLinks project={chapter} className="mt-5" />
+              </div>
+              <div className="grid grid-cols-2 gap-2 lg:gap-3">
+                {chapter.images.map((image, index) => (
+                  <div
+                    key={image.src}
+                    className={`relative overflow-hidden rounded-lg bg-[#1a1a1a] lg:rounded-r-none ${
+                      isWide(index, chapter.images.length) ? "col-span-2" : "lg:odd:rounded-r-lg"
+                    }`}
+                    style={{ aspectRatio: SHOT_RATIO }}
+                  >
+                    <Image
+                      src={image}
+                      alt={`${chapter.title} screenshot ${index + 1}`}
+                      fill
+                      unoptimized
+                      loading="lazy"
+                      className="object-cover object-top"
+                    />
+                  </div>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
