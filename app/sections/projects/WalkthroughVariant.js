@@ -2,13 +2,13 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useTransform } from "framer-motion";
-import Icon from "../../components/Icon";
+import { ArrowDown, ArrowRight, Cards, Newspaper, Brain, Plus } from "@phosphor-icons/react";
 import { projects } from "./data";
 import Eyes from "./Eyes";
 import { ProjectDetails, Screenshot } from "./shared";
 import styles from "./Walkthrough.module.css";
 
-const icons = ["storefront", "newspaper", "quiz"];
+const icons = [Cards, Newspaper, Brain];
 const count = projects.length;
 
 function Heading() {
@@ -79,6 +79,34 @@ function ProjectGallery({ project, progress, open }) {
   );
 }
 
+// Upright phones and tablets see several captures at once, in two sets that scrolling moves between.
+// Phones get three: two phone screens and a desktop screen. Tablets get four, staggered.
+function Collage({ images, current, flipped }) {
+  const phone = (shot) => (
+    <span className={styles.tall}><Screenshot shot={shot.mobile} /></span>
+  );
+  const desktop = (shot) => (
+    <span className={styles.wide}><Screenshot shot={{ ...shot, mobile: undefined }} /></span>
+  );
+  return [0, 1].map((set) => {
+    const [first, second, wide] = images.slice(set * 3, set * 3 + 3);
+    // The tablet sets overlap by two, so that four at a time cover all six.
+    const [a, b, c, d] = images.slice(set * 2, set * 2 + 4);
+    return (
+      <span key={set} className={styles.shot} data-current={current === set}>
+        <span className={styles.collage} data-flipped={flipped}>
+          <span className={styles.phones}>{phone(first)}{phone(second)}</span>
+          {desktop(wide)}
+        </span>
+        <span className={styles.mosaic} data-flipped={flipped}>
+          <span>{desktop(a)}{phone(b)}</span>
+          <span>{phone(c)}{desktop(d)}</span>
+        </span>
+      </span>
+    );
+  });
+}
+
 function ProjectTabs({ active, select, progress }) {
   const [vertical, setVertical] = useState(false);
   useEffect(() => {
@@ -108,13 +136,14 @@ function ProjectTabs({ active, select, progress }) {
     <div className={styles.tabs} role="tablist" aria-label="Projects"
       aria-orientation={vertical ? "vertical" : "horizontal"} onKeyDown={handleKey}>
       {projects.map((project, index) => {
+        const Icon = icons[index];
         return (
           <button key={project.title} id={`project-tab-${index}`} type="button" role="tab"
             aria-controls="project-view" aria-label={project.title}
             aria-selected={index === active} tabIndex={index === active ? 0 : -1}
             onClick={() => select(index)}
             style={{ "--brand": project.color, "--on-brand": project.onColor }}>
-            <Icon name={icons[index]} />
+            <Icon aria-hidden weight="light" />
             <span>{project.tab}</span>
             {index === active && <motion.i className={styles.meter} aria-hidden style={{ "--progress": progress }} />}
           </button>
@@ -130,6 +159,7 @@ export default function WalkthroughVariant() {
   const [frame, setFrame] = useState(0);
   const [details, setDetails] = useState(null);
   const progress = useMotionValue(0);
+  const overall = useMotionValue(0);
   const project = projects[active];
 
   // Only the progress line and camera move on each tick. React updates at frame boundaries.
@@ -148,6 +178,7 @@ export default function WalkthroughVariant() {
       const local = position - index;
       const shots = projects[index].images.length;
       progress.set(local);
+      overall.set(position / count);
       setActive(index);
       setFrame(Math.min(shots - 1, Math.floor(local * shots)));
     }
@@ -166,7 +197,7 @@ export default function WalkthroughVariant() {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [progress]);
+  }, [progress, overall]);
 
   function select(index) {
     const root = track.current;
@@ -189,11 +220,13 @@ export default function WalkthroughVariant() {
       <div className={styles.track} ref={track}>
         <div className={`projects-stage lg:max-w-6xl 2xl:max-w-7xl ${styles.stage}`}>
           <ProjectTabs active={active} select={select} progress={progress} />
+          {/* Takes the place of the tabs on phones: progress through all the projects. */}
+          <div className={styles.rail} aria-hidden>
+            <motion.i style={{ scaleY: overall }} />
+          </div>
           <div role="tabpanel" id="project-view" aria-labelledby={`project-tab-${active}`} className={styles.panel}>
             <div className={styles.counter} aria-hidden>
               <span>{active + 1}</span><span>of {count}</span>
-              <Icon name={icons[active]} key={active} />
-              <span>{project.type}</span>
             </div>
             <ProjectGallery key={project.title} project={project} progress={progress} open={setDetails} />
             <button className={styles.preview} type="button" onClick={() => setDetails({ project, frame })}
@@ -205,6 +238,9 @@ export default function WalkthroughVariant() {
                   </span>
                 ))}
               </motion.span>
+              <motion.span className={styles.collages} style={{ scale: zoom, rotateX: tilt }}>
+                <Collage images={project.images} current={frame < 3 ? 0 : 1} flipped={active === 1} />
+              </motion.span>
             </button>
             <div className={styles.summary} key={active}>
               <ProjectTitle title={project.title} />
@@ -212,12 +248,12 @@ export default function WalkthroughVariant() {
             </div>
             <div className={styles.actions}>
               <button type="button" aria-haspopup="dialog" onClick={() => setDetails({ project, frame })}>
-                Details <Icon name="add-remove" />
+                Details <Plus aria-hidden />
               </button>
-              <a href={project.live} target="_blank" rel="noreferrer">Live site <Icon name="arrow-up-right" /></a>
+              <a href={project.live} target="_blank" rel="noreferrer">Live site <ArrowRight aria-hidden /></a>
             </div>
             <a className={styles.skip} href="#expertise" aria-label="Skip to technical expertise">
-              <Icon name="arrow-down" />
+              <ArrowDown aria-hidden />
             </a>
           </div>
         </div>

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import Icon from "../components/Icon";
+import { ArrowUp } from "@phosphor-icons/react";
 import CompactScrollItem, { useCompactViewport } from "../components/CompactScrollItem";
 
 import logoLarge from "@/public/logo-large-opt.webp";
@@ -106,7 +106,11 @@ export default function Footer() {
               className="group flex items-center gap-2 rounded-full border border-primary/15 px-4 py-2 text-sm font-semibold text-primary/75 transition-all duration-200 hover:border-primary/50 hover:text-primary"
             >
               Top
-              <Icon name="arrow-up" size={18} className="transition-transform duration-200 group-hover:-translate-y-0.5" />
+              <ArrowUp
+                size={14}
+                weight="bold"
+                className="transition-transform duration-200 group-hover:-translate-y-0.5"
+              />
             </button>
           </motion.div>
 
