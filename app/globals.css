@@ -587,7 +587,7 @@ html.lenis body {
   }
 }
 
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 1024px) {
   .scroll-scene[data-pinned="true"] {
     height: 250dvh;
   }
@@ -763,20 +763,6 @@ html.lenis body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hero-parallax-layer {
-    transform: none !important;
-    transition: none !important;
-  }
-
-  .gradient {
-    animation: none;
-    background-position: 0% 50%;
-  }
-
-}
-
-
 /* Film static over the whole page: one small tile, nudged on the compositor. */
 body::after {
   content: "";
@@ -792,10 +778,6 @@ body::after {
 @keyframes staticShift {
   33% { transform: translate(53px, -91px); }
   66% { transform: translate(-79px, 37px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body::after { animation: none; }
 }
 
 /* Animated icons. Display lives here, not inline, so component styles can hide them. */

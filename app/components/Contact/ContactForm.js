@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { PaperPlaneRight, CheckCircle, WarningCircle } from "@phosphor-icons/react";
 import { Turnstile } from "@marsidev/react-turnstile";
 
@@ -14,7 +14,6 @@ const STATUS = {
 export default function ContactForm({ animateEntrance = true }) {
   const turnstileRef = useRef(null);
   const pendingSubmission = useRef(null);
-  const reduceMotion = useReducedMotion();
   const [verificationEnabled, setVerificationEnabled] = useState(false);
   const [verificationReady, setVerificationReady] = useState(false);
 
@@ -140,8 +139,8 @@ export default function ContactForm({ animateEntrance = true }) {
       onSubmit={handleSubmit}
       onFocusCapture={() => setVerificationEnabled(true)}
       className="relative w-full rounded-2xl border border-white/10 bg-[#0f0f0f] p-5 md:p-8 lg:p-5"
-      initial={reduceMotion || !animateEntrance ? false : { opacity: 0, y: 24 }}
-      whileInView={reduceMotion || !animateEntrance ? undefined : { opacity: 1, y: 0 }}
+      initial={!animateEntrance ? false : { opacity: 0, y: 24 }}
+      whileInView={!animateEntrance ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
       aria-label="Contact form"

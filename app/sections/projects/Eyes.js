@@ -24,7 +24,6 @@ export default function Eyes() {
         // Crop the square artboard down to the two eyes.
         rendererSettings: { viewBoxSize: "215 384 1572 1232" },
       });
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       observer = new IntersectionObserver(([entry]) => {
         if (entry.isIntersecting) animation.play();
         else animation.pause();

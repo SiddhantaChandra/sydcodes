@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { useScroll, useTransform } from "framer-motion";
 import CompactScrollItem from "./CompactScrollItem";
 
 export default function ScrollScene({ id, children, enableExit = true }) {
   const sectionRef = useRef(null);
   const stageRef = useRef(null);
   const contentRef = useRef(null);
-  const reduceMotion = useReducedMotion();
   const [canPin, setCanPin] = useState(false);
   // Exit scenes finish leaving half a viewport after the stage unpins, so the
   // section never scrolls past as an empty screen.
@@ -25,9 +24,7 @@ export default function ScrollScene({ id, children, enableExit = true }) {
   useEffect(() => {
     const stage = stageRef.current;
     const content = contentRef.current;
-    const media = window.matchMedia(
-      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
-    );
+    const media = window.matchMedia("(min-width: 1024px)");
 
     const updateLayout = () => {
       const styles = window.getComputedStyle(stage);
@@ -51,7 +48,7 @@ export default function ScrollScene({ id, children, enableExit = true }) {
     };
   }, []);
 
-  const animated = canPin && !reduceMotion;
+  const animated = canPin;
 
   return (
     <section

@@ -4,7 +4,6 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExterna
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
 
 const COMPACT_QUERY = "(max-width: 1023.98px)";
-const MOTION_QUERY = `${COMPACT_QUERY} and (prefers-reduced-motion: no-preference)`;
 const spring = { stiffness: 220, damping: 32, mass: 0.45 };
 const entryEnd = 0.65;
 const exitStart = 0.2;
@@ -31,7 +30,6 @@ function createMediaStore(query) {
 }
 
 const compactStore = createMediaStore(COMPACT_QUERY);
-const motionStore = createMediaStore(MOTION_QUERY);
 
 export function useCompactViewport() {
   return useSyncExternalStore(compactStore.subscribe, compactStore.getSnapshot, compactStore.getServerSnapshot);
@@ -120,14 +118,13 @@ export default function CompactScrollItem({
     if (node) setAttached(true);
   }, []);
   const isCompact = useCompactViewport();
-  const enabled = useSyncExternalStore(motionStore.subscribe, motionStore.getSnapshot, motionStore.getServerSnapshot);
   const y = useMotionValue(0);
   const scale = useMotionValue(1);
   const opacity = useMotionValue(1);
   const values = useMemo(() => ({ y, scale, opacity }), [y, scale, opacity]);
   const Element = elements[as];
   const motionProps = isCompact || !desktopMotion
-    ? { initial: false, style: enabled ? values : { y: 0, scale: 1, opacity: 1 } }
+    ? { initial: false, style: isCompact ? values : { y: 0, scale: 1, opacity: 1 } }
     : desktopMotion;
 
   return (
@@ -135,11 +132,11 @@ export default function CompactScrollItem({
       {...props}
       {...motionProps}
       ref={attach}
-      data-compact-active={enabled}
+      data-compact-active={isCompact}
       className={`compact-scroll-item ${className}`}
     >
       {children}
-      {enabled && attached && <CompactScrollTracker target={target} preset={preset} values={values} />}
+      {isCompact && attached && <CompactScrollTracker target={target} preset={preset} values={values} />}
     </Element>
   );
 }

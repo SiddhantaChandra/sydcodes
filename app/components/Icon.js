@@ -14,7 +14,6 @@ export default function Icon({ name, size = "1em", className }) {
     const node = ref.current;
     const host = node.closest("a, button") ?? node;
     const play = () => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       node.querySelector(`[id="${id}_m"], [id="${id}_a"]`)?.beginElement();
     };
     host.addEventListener("pointerenter", play);

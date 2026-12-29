@@ -404,9 +404,9 @@
   }
 }
 
-/* Phones: a progress line instead of the tabs. Short screens and reduced motion keep
-   the tabs, because there scrolling doesn't move through the projects. */
-@media (max-width: 767px) and (min-height: 601px) and (prefers-reduced-motion: no-preference) {
+/* Phones: a progress line instead of the tabs. Short screens keep the tabs,
+   because there scrolling doesn't move through the projects. */
+@media (max-width: 767px) and (min-height: 601px) {
   .stage { grid-template-columns: 4px minmax(0, 1fr); }
   .tabs { display: none; }
   .rail {
@@ -494,15 +494,11 @@
   .mosaic img { max-width: 100%; max-height: 100%; }
 }
 
-@media (max-height: 600px), (prefers-reduced-motion: reduce) {
+@media (max-height: 600px) {
   .track { height: auto; }
   .stage { position: relative; height: max(100dvh, 40rem); }
   .meter { display: none; }
   .camera, .collages, .row { transform: none !important; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .intro h2 span { transform: none !important; }
-  .section *, .section *::before { transition: none !important; animation: none !important; }
 }
 @media (max-height: 600px) and (orientation: landscape) {
   .stage { height: max(100dvh, 22rem); grid-template-columns: minmax(0,1fr); grid-template-rows: 1fr 4rem; gap: 0; }

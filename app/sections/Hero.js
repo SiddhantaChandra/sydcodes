@@ -3,7 +3,6 @@
 import React, { useEffect, useRef } from "react";
 import {
   useMotionValue,
-  useReducedMotion,
   useSpring,
   useTransform,
 } from "framer-motion";
@@ -12,7 +11,6 @@ import HeroScene from "../components/Hero/HeroScene";
 
 const Hero = () => {
   const heroRef = useRef(null);
-  const prefersReducedMotion = useReducedMotion();
 
   const scrollProgress = useMotionValue(0);
 
@@ -28,11 +26,6 @@ const Hero = () => {
   const sceneScrollY = useTransform(smoothScroll, [-1, 1], [-4, 4]);
 
   useEffect(() => {
-    if (prefersReducedMotion) {
-      scrollProgress.set(0);
-      return;
-    }
-
     const updateScrollProgress = () => {
       if (!heroRef.current) {
         return;
@@ -56,12 +49,10 @@ const Hero = () => {
       window.removeEventListener("scroll", updateScrollProgress);
       window.removeEventListener("resize", updateScrollProgress);
     };
-  }, [prefersReducedMotion, scrollProgress]);
+  }, [scrollProgress]);
 
-  const textParallax = prefersReducedMotion
-    ? undefined
-    : { y: textScrollY, rotate: textScrollRotate };
-  const sceneParallax = prefersReducedMotion ? undefined : { y: sceneScrollY };
+  const textParallax = { y: textScrollY, rotate: textScrollRotate };
+  const sceneParallax = { y: sceneScrollY };
 
   return (
     <section
