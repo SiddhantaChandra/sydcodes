@@ -1,26 +1,41 @@
-import urmi1 from "@/public/project-image/urmi-portfolio/1-opt.webp";
-import urmi2 from "@/public/project-image/urmi-portfolio/2-opt.webp";
-import urmi3 from "@/public/project-image/urmi-portfolio/3-opt.webp";
-import urmi4 from "@/public/project-image/urmi-portfolio/4-opt.webp";
-import zestquiz1 from "@/public/project-image/zestquiz/1-opt.webp";
-import zestquiz2 from "@/public/project-image/zestquiz/2-opt.webp";
-import zestquiz3 from "@/public/project-image/zestquiz/3-opt.webp";
-import zestquiz4 from "@/public/project-image/zestquiz/4-opt.webp";
+// Filenames use viewport widths. All captures are rendered at 2x.
+function gallery(folder, shots) {
+  return shots.map(([name, alt, width = 390, height = 844]) => ({
+    src: `/project-image/${folder}/${name}-1440.webp`,
+    width: 2880,
+    height: 1800,
+    mobile: {
+      src: `/project-image/${folder}/${name}-${width}.webp`,
+      width: width * 2,
+      height: height * 2,
+    },
+    alt,
+  }));
+}
 
-const storefront = [
+const storefront = gallery("slaysuki", [
   ["home", "Storefront and latest singles"],
   ["singles", "Trading card catalog and filters"],
   ["product", "Kyogre ex condition and price"],
   ["accessories", "Accessories catalog"],
   ["variant", "Horizon slab guard details"],
   ["guide", "Card condition guide"],
-].map(([name, alt]) => ({
-  src: `/project-image/slaysuki/${name}-1440.webp`,
-  mobile: `/project-image/slaysuki/${name}-390.webp`,
-  width: 2880,
-  height: 1800,
-  alt,
-}));
+]);
+
+const portfolio = gallery("urmi-portfolio", [
+  ["main", "Urmi Chakraborty’s creator portfolio and introduction"],
+  ["insights", "Charts showing the audience breakdown"],
+  ["articles", "Carousel of published entertainment articles"],
+  ["contact", "Collaboration inquiry form"],
+]);
+
+// The admin tables overflow at the narrower catalog viewport.
+const quizzes = gallery("zestquiz", [
+  ["dark", "ZestQuiz catalog with topic filters", 640, 1100],
+  ["dashboard", "Admin dashboard with quiz totals and recent quizzes", 1100, 1200],
+  ["form", "AI quiz generator with topic and question count fields", 1100, 1200],
+  ["preview", "Preview of a Kolkata quiz with the correct answer highlighted", 1100, 1200],
+]);
 
 export const projects = [
   {
@@ -52,7 +67,7 @@ export const projects = [
     tech: ["TypeScript", "JavaScript", "Next.js", "React", "NestJS", "Supabase", "Prisma ORM", "Tailwind CSS", "TanStack Query", "Cloudflare R2", "BlockNote"],
     github: "https://github.com/SiddhantaChandra/urmi-portfolio-website",
     live: "https://www.urmichakraborty.com/",
-    images: [urmi1, urmi2, urmi3, urmi4],
+    images: portfolio,
   },
   {
     title: "ZestQuiz",
@@ -68,6 +83,6 @@ export const projects = [
     tech: ["TypeScript", "Next.js", "React", "NestJS", "PostgreSQL", "Prisma ORM", "JWT Authentication", "DeepSeek API", "Tailwind CSS", "Docker"],
     github: "https://github.com/SiddhantaChandra/ZestQuiz",
     live: "https://zest-quiz.vercel.app/",
-    images: [zestquiz1, zestquiz2, zestquiz3, zestquiz4],
+    images: quizzes,
   }
 ];

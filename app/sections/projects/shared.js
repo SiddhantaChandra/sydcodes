@@ -6,7 +6,10 @@ import styles from "./Walkthrough.module.css";
 export function Screenshot({ shot, alt = "" }) {
   return (
     <picture>
-      {shot.mobile && <source media="(max-width: 767px)" srcSet={shot.mobile} width={780} height={1688} />}
+      {shot.mobile && (
+        <source media="(max-width: 767px)" srcSet={shot.mobile.src}
+          width={shot.mobile.width} height={shot.mobile.height} />
+      )}
       <Image src={shot.src} width={shot.width} height={shot.height} unoptimized alt={alt} />
     </picture>
   );
