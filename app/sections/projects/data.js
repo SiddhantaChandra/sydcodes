@@ -16,6 +16,7 @@ import zestquiz4 from "@/public/project-image/zestquiz/4-opt.webp";
 export const projects = [
   {
     title: "Slaysuki TCG",
+    tint: "#15100a",
     type: "E-commerce",
     description: "Full-stack trading card marketplace, built end to end and still in progress.",
     highlights: [
@@ -30,6 +31,7 @@ export const projects = [
   },
   {
     title: "Journalist Portfolio & CMS",
+    tint: "#0a1216",
     type: "Client Work",
     description: "A full-stack portfolio and blogging platform for a journalist.",
     highlights: [
@@ -45,6 +47,7 @@ export const projects = [
   },
   {
     title: "ZestQuiz",
+    tint: "#110c1b",
     type: "AI Platform",
     description: "A quiz platform with AI-powered generation and performance tracking.",
     highlights: [

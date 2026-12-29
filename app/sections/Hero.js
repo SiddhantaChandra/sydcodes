@@ -98,12 +98,10 @@ const Hero = () => {
     };
 
     updateScrollProgress();
-    window.addEventListener("lenis:scroll", updateScrollProgress);
     window.addEventListener("scroll", updateScrollProgress, { passive: true });
     window.addEventListener("resize", updateScrollProgress);
 
     return () => {
-      window.removeEventListener("lenis:scroll", updateScrollProgress);
       window.removeEventListener("scroll", updateScrollProgress);
       window.removeEventListener("resize", updateScrollProgress);
     };

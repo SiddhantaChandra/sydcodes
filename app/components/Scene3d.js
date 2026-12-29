@@ -101,28 +101,14 @@ const Scene3d = ({ distance, speed, yaxis, zoom }) => {
     const leftFacingY = -Math.PI / 2;
     const projectedPosition = new Vector3();
     const worldPosition = new Vector3();
+    const hintOffset = new Vector3();
+    let isOnScreen = false;
 
     const findClip = (animations, exactName, fallbackName) =>
       animations.find((clip) => clip.name === exactName) ||
       animations.find((clip) =>
         clip.name.toLowerCase().includes(fallbackName.toLowerCase()),
       );
-
-    const isSceneVisible = () => {
-      if (!mountEl?.isConnected) {
-        return false;
-      }
-
-      const style = window.getComputedStyle(mountEl);
-      const rect = mountEl.getBoundingClientRect();
-
-      return (
-        style.display !== "none" &&
-        style.visibility !== "hidden" &&
-        rect.width > 0 &&
-        rect.height > 0
-      );
-    };
 
     const fadeToAction = (nextAction, fadeDuration = 0.18) => {
       if (!nextAction || activeAction === nextAction) {
@@ -158,7 +144,7 @@ const Scene3d = ({ distance, speed, yaxis, zoom }) => {
         !mixer ||
         !jumpAction ||
         !groundedAction ||
-        !isSceneVisible()
+        !isOnScreen
       ) {
         return false;
       }
@@ -290,7 +276,8 @@ const Scene3d = ({ distance, speed, yaxis, zoom }) => {
 
     const animate = () => {
       timer.update();
-      const delta = timer.getDelta();
+      // Capped so the character does not teleport after a pause.
+      const delta = Math.min(timer.getDelta(), 0.1);
       const elapsed = timer.getElapsed();
       if (mixer) {
         mixer.update(delta);
@@ -312,14 +299,13 @@ const Scene3d = ({ distance, speed, yaxis, zoom }) => {
           model.getWorldPosition(worldPosition);
           projectedPosition
             .copy(worldPosition)
-            .add(new Vector3(hintSideOffset, hintHeightOffset, 0))
+            .add(hintOffset.set(hintSideOffset, hintHeightOffset, 0))
             .project(camera);
 
           const isBehindCamera = projectedPosition.z < -1 || projectedPosition.z > 1;
           const hintLeadDelay = 2;
           const hintCycle = Math.max(elapsed - hintLeadDelay, 0) % 12;
           const shouldShowHint =
-            isSceneVisible() &&
             !isBehindCamera &&
             elapsed >= hintLeadDelay &&
             hintCycle < 1.4;
@@ -340,7 +326,13 @@ const Scene3d = ({ distance, speed, yaxis, zoom }) => {
       animationFrameId = requestAnimationFrame(animate);
     };
 
-    animate();
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting === isOnScreen) return;
+      isOnScreen = entry.isIntersecting;
+      if (isOnScreen) animate();
+      else cancelAnimationFrame(animationFrameId);
+    });
+    visibilityObserver.observe(mountEl);
     heroSectionEl?.addEventListener("pointerdown", handleHeroPointerDown);
     window.addEventListener("keydown", handleKeyDown, { passive: false });
     window.addEventListener("resize", onResize);
@@ -349,6 +341,7 @@ const Scene3d = ({ distance, speed, yaxis, zoom }) => {
       heroSectionEl?.removeEventListener("pointerdown", handleHeroPointerDown);
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("resize", onResize);
+      visibilityObserver.disconnect();
       cancelAnimationFrame(animationFrameId);
       timer.dispose();
 
