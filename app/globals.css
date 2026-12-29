@@ -147,7 +147,8 @@ html.lenis body {
     padding-inline: 3rem;
   }
 
-  .site-navbar {
+  .site-navbar,
+  .projects-stage {
     max-width: 72rem;
     margin-inline: auto;
     padding-inline: 3rem;

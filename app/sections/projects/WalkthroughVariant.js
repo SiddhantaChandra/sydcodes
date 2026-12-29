@@ -49,7 +49,37 @@ function ProjectTitle({ title }) {
   );
 }
 
-function ProjectTabs({ active, select }) {
+// Wide captures anchor opposite ends of the two rows. Keep the narrower
+// captures at their native aspect ratios, including ZestQuiz's tablet views.
+function ProjectGallery({ project, progress, open }) {
+  const upper = useTransform(progress, [0, 1], ["0%", "5%"]);
+  const lower = useTransform(progress, [0, 1], ["0%", "-5%"]);
+  const images = project.images.map((shot, index) =>
+    index === 0 || index === project.images.length - 1 ? shot : { ...shot.mobile, alt: shot.alt }
+  );
+
+  return (
+    <div className={styles.gallery}>
+      {[upper, lower].map((x, row) => {
+        const shots = images.slice(row * 3, row * 3 + 3);
+        const ratio = shots.reduce((total, shot) => total + shot.width / shot.height, 0);
+        return (
+          <motion.div key={row} className={styles.row} style={{ x, "--ratio": ratio }}>
+            {shots.map((shot, index) => (
+              <button key={shot.src} type="button" aria-haspopup="dialog"
+                style={{ "--aspect": shot.width / shot.height }}
+                onClick={() => open({ project: { ...project, images }, frame: row * 3 + index })}>
+                <Screenshot shot={shot} alt={shot.alt} />
+              </button>
+            ))}
+          </motion.div>
+        );
+      })}
+    </div>
+  );
+}
+
+function ProjectTabs({ active, select, progress }) {
   const [vertical, setVertical] = useState(false);
   useEffect(() => {
     const query = window.matchMedia("(max-width: 767px) and ((min-height: 601px) or (orientation: portrait))");
@@ -86,6 +116,7 @@ function ProjectTabs({ active, select }) {
             onClick={() => select(index)}>
             <Icon aria-hidden weight="light" />
             <span>{project.tab}</span>
+            {index === active && <motion.i className={styles.meter} aria-hidden style={{ "--progress": progress }} />}
           </button>
         );
       })}
@@ -157,40 +188,34 @@ export default function WalkthroughVariant() {
     <section id="projects" aria-label="Projects" className={styles.section}>
       <Heading />
       <div className={styles.track} ref={track}>
-        <div className={styles.stage}>
-          <ProjectTabs active={active} select={select} />
+        <div className={`projects-stage lg:max-w-6xl 2xl:max-w-7xl ${styles.stage}`}>
+          <ProjectTabs active={active} select={select} progress={progress} />
           <div role="tabpanel" id="project-view" aria-labelledby={`project-tab-${active}`} className={styles.panel}>
-            <ArrowDown className={styles.cue} aria-hidden />
             <div className={styles.counter} aria-hidden>
               <span>{active + 1}</span><span>of {count}</span>
               <Icon weight="light" key={active} />
               <span>{project.type}</span>
             </div>
+            <ProjectGallery key={project.title} project={project} progress={progress} open={setDetails} />
             <button className={styles.preview} type="button" onClick={() => setDetails({ project, frame })}
               aria-label={`View ${project.title} screenshots and details`} aria-haspopup="dialog">
-              <motion.span className={styles.camera} data-paired={!project.images[0].mobile}
-                style={{ scale: zoom, rotateX: tilt }}>
+              <motion.span className={styles.camera} style={{ scale: zoom, rotateX: tilt }}>
                 {project.images.map((shot, i) => (
-                  <span key={shot.src} className={styles.shot} data-current={frame === i}
-                    data-following={i === (frame + 1) % project.images.length}>
+                  <span key={shot.src} className={styles.shot} data-current={frame === i}>
                     <Screenshot shot={shot} />
                   </span>
                 ))}
               </motion.span>
             </button>
-            <ProjectTitle key={project.title} title={project.title} />
+            <div className={styles.summary} key={active}>
+              <ProjectTitle title={project.title} />
+              <p>{project.description}</p>
+            </div>
             <div className={styles.actions}>
               <button type="button" aria-haspopup="dialog" onClick={() => setDetails({ project, frame })}>
                 Details <Plus aria-hidden />
               </button>
               <a href={project.live} target="_blank" rel="noreferrer">Live site <ArrowUpRight aria-hidden /></a>
-            </div>
-            <div className={styles.meter} aria-hidden>
-              {projects.map((item, index) => (
-                <span key={item.title}>
-                  {active === index && <motion.i style={{ "--progress": progress }} />}
-                </span>
-              ))}
             </div>
             <a className={styles.skip} href="#expertise" aria-label="Skip to technical expertise">
               <ArrowDown aria-hidden />

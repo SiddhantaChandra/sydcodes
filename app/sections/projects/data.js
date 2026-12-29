@@ -17,24 +17,28 @@ const storefront = gallery("slaysuki", [
   ["home", "Storefront and latest singles"],
   ["singles", "Trading card catalog and filters"],
   ["product", "Kyogre ex condition and price"],
-  ["accessories", "Accessories catalog"],
   ["variant", "Horizon slab guard details"],
   ["guide", "Card condition guide"],
+  ["accessories", "Accessories catalog"],
 ]);
 
 const portfolio = gallery("urmi-portfolio", [
   ["main", "Urmi Chakraborty’s creator portfolio and introduction"],
+  ["stories", "Illustrated storytelling and collaboration cards"],
   ["insights", "Charts showing the audience breakdown"],
-  ["articles", "Carousel of published entertainment articles"],
+  ["byline", "Featured brand collaborations"],
   ["contact", "Collaboration inquiry form"],
+  ["articles", "Carousel of published entertainment articles"],
 ]);
 
 // The admin tables overflow at the narrower catalog viewport.
 const quizzes = gallery("zestquiz", [
   ["dark", "ZestQuiz catalog with topic filters", 640, 1100],
-  ["dashboard", "Admin dashboard with quiz totals and recent quizzes", 1100, 1200],
+  ["science", "Science quizzes filtered by category", 640, 1100],
   ["form", "AI quiz generator with topic and question count fields", 1100, 1200],
+  ["manual", "Manual quiz and question editor", 1100, 1200],
   ["preview", "Preview of a Kolkata quiz with the correct answer highlighted", 1100, 1200],
+  ["dashboard", "Admin dashboard with quiz totals and recent quizzes", 1100, 1200],
 ]);
 
 export const projects = [
