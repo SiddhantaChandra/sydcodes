@@ -56,8 +56,18 @@
   /* Keep the artwork's torn edge across the panel independently of the photo's zoom. */
   mask: var(--skyline) center bottom / 100% 100% no-repeat;
   color: #f3f2ef;
-  border-radius: var(--radius) var(--radius) 0 0;
   padding: 2.5% 0 clamp(2.4rem, 5vh, 4rem);
+}
+.panel::after {
+  /* Rotate just the transparent cutout, leaving the skyline upright. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  mask: linear-gradient(black 0 0), var(--skyline) center / 100% 100% no-repeat;
+  mask-composite: subtract;
+  transform: rotate(180deg);
+  pointer-events: none;
 }
 .panel::before {
   content: "";
@@ -256,8 +266,28 @@
 .summary { display: contents; }
 
 @media (min-width: 1024px) {
-  .tabs button:first-child::before { transform-origin: left; }
-  .tabs button:last-child::before { transform-origin: right; }
+  .stage { row-gap: clamp(1.5rem, 3.5vh, 2.5rem); }
+  .tabs { gap: clamp(.75rem, 1vw, 1.125rem); }
+  .tabs button {
+    border-radius: 0;
+    font-size: clamp(1.25rem, 1.8vw, 1.875rem);
+  }
+  .tabs svg { display: none; }
+  .tabs button::before {
+    background: #bababa;
+    transform: none;
+    mask: url("/project-image/project-tabs.webp") center var(--slice-y) / 100% var(--sheet-height) no-repeat;
+  }
+  /* The three silhouettes occupy rows 0–355, 356–701 and 702–1079. */
+  .tabs button:nth-child(1) { --slice-y: top; --sheet-height: 303.37%; }
+  .tabs button:nth-child(2) { --slice-y: 48.5%; --sheet-height: 312.14%; }
+  .tabs button:nth-child(3) { --slice-y: bottom; --sheet-height: 285.71%; }
+  .tabs button[aria-selected="false"]:hover::before {
+    background: #cecbc8;
+    transform: translateY(-2px);
+  }
+  .tabs button:focus-visible { outline-offset: -7px; }
+  .meter { bottom: 12%; }
 }
 @media (min-width: 1024px) and (min-height: 601px) {
   /* Each desktop project is visible in full, so it needs less scroll travel. */
