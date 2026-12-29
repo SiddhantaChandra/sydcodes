@@ -1,136 +1,66 @@
-"use client";
-
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, GithubLogo } from "@phosphor-icons/react";
-import { projects, techIcons } from "./data";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, GithubLogo, X } from "@phosphor-icons/react";
+import styles from "./Walkthrough.module.css";
 
-export const EASE = [0.16, 1, 0.3, 1];
-export const SHOT_RATIO = "1280 / 631";
-export const INTRO =
-  "Projects that reflect how I build software - scalable backends, polished interfaces, and attention to detail.";
-
-const tagMotion = {
-  initial: { opacity: 0, y: 10, scale: 0.92 },
-  animate: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.28, ease: EASE } },
-  exit: { opacity: 0, y: -8, scale: 0.94, transition: { duration: 0.18, ease: "easeOut" } },
-};
-
-// Stays mounted while the project changes: shared tags glide to their new slot,
-// the rest drop out or pop in.
-export function TechTags({
-  tech,
-  className = "",
-  tagClassName = "border-primary/20 bg-[#1a1a1a] text-primary/90",
-  iconsOnly = false,
-}) {
+export function Screenshot({ shot, alt = "" }) {
   return (
-    <ul aria-label="Built with" className={`flex flex-wrap ${iconsOnly ? "gap-1" : "gap-2"} ${className}`}>
-      <AnimatePresence initial={false}>
-        {tech.map((name) => (
-          <motion.li
-            key={name}
-            layout
-            initial={tagMotion.initial}
-            animate={tagMotion.animate}
-            exit={tagMotion.exit}
-            className={`inline-flex items-center gap-1.5 rounded-full border text-xs font-medium ${
-              iconsOnly ? "p-[3px]" : "px-3 py-1.5"
-            } ${tagClassName}`}
-          >
-            <Image
-              src={`/icons-tech/${techIcons[name]}`}
-              alt={iconsOnly ? name : ""}
-              width={14}
-              height={14}
-              className="h-3.5 w-3.5 shrink-0"
-            />
-            {iconsOnly ? null : name}
-          </motion.li>
-        ))}
-      </AnimatePresence>
-    </ul>
+    <picture>
+      {shot.mobile && <source media="(max-width: 767px)" srcSet={shot.mobile} width={780} height={1688} />}
+      <Image src={shot.src} width={shot.width} height={shot.height} unoptimized alt={alt} />
+    </picture>
   );
 }
 
-const linkBase =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-5 text-sm font-medium transition-colors duration-300";
-const linkTones = {
-  dark: {
-    live: "border-accent bg-accent text-white hover:bg-[#a82728]",
-    code: "border-primary/40 text-primary hover:border-primary hover:bg-primary/10",
-  },
-  ink: {
-    live: "border-[#0f0f0f] bg-[#0f0f0f] text-primary hover:bg-[#2a2a2a]",
-    code: "border-[#0f0f0f]/60 text-[#0f0f0f] hover:border-[#0f0f0f] hover:bg-[#0f0f0f]/10",
-  },
-};
+export function ProjectDetails({ project, frame, close }) {
+  const dialog = useRef(null);
+  const [index, setIndex] = useState(frame);
+  const shot = project.images[index];
+  const count = project.images.length;
+  const step = (delta) => setIndex((current) => (current + delta + count) % count);
 
-export function ProjectLinks({ project, tone = "dark", className = "" }) {
+  useEffect(() => {
+    const node = dialog.current;
+    const overflow = document.body.style.overflow;
+    const lenis = window.__lenis;
+    lenis?.stop();
+    document.body.style.overflow = "hidden";
+    node.showModal();
+    return () => {
+      document.body.style.overflow = overflow;
+      lenis?.start();
+    };
+  }, []);
+
   return (
-    <div className={`flex flex-wrap gap-3 ${className}`}>
-      {project.live ? (
-        <a
-          href={project.live}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={`Open ${project.title} live site`}
-          className={`${linkBase} ${linkTones[tone].live}`}
-        >
-          Live
-          <ArrowUpRight size={16} weight="bold" aria-hidden="true" />
-        </a>
-      ) : null}
-      {project.github ? (
-        <a
-          href={project.github}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={`${project.title} on GitHub`}
-          className={`${linkBase} ${linkTones[tone].code}`}
-        >
-          <GithubLogo size={16} weight="fill" aria-hidden="true" />
-          GitHub
-        </a>
-      ) : null}
-    </div>
+    <dialog ref={dialog} className={styles.details} data-lenis-prevent
+      aria-labelledby="project-details-title" onClose={close}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) dialog.current.close();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowLeft") step(-1);
+        if (event.key === "ArrowRight") step(1);
+      }}>
+      <div>
+        <header>
+          <h3 id="project-details-title">{project.title}</h3>
+          <button type="button" aria-label="Close details" onClick={() => dialog.current.close()}><X /></button>
+        </header>
+        <Screenshot shot={shot} alt={shot.alt || `${project.title} screenshot ${index + 1}`} />
+        <div className={styles.controls}>
+          <button aria-label="Previous screenshot" type="button" onClick={() => step(-1)}><ArrowLeft /></button>
+          <span aria-live="polite">{index + 1} / {count}</span>
+          <button aria-label="Next screenshot" type="button" onClick={() => step(1)}><ArrowRight /></button>
+        </div>
+        <p>{project.description}</p>
+        <nav aria-label="Project links">
+          <a href={project.live} target="_blank" rel="noreferrer">Live site <ArrowUpRight /></a>
+          {project.github && <a href={project.github} target="_blank" rel="noreferrer"><GithubLogo /> GitHub</a>}
+        </nav>
+        <ul>{project.highlights.map((text) => <li key={text}>{text}</li>)}</ul>
+        <p><strong>Built with</strong> {project.tech.join(", ")}.</p>
+      </div>
+    </dialog>
   );
 }
-
-export function Highlights({ project, className = "" }) {
-  return (
-    <ul className={`list-disc space-y-2 pl-5 ${className}`}>
-      {project.highlights.map((highlight) => (
-        <li key={highlight}>{highlight}</li>
-      ))}
-    </ul>
-  );
-}
-
-
-// Text buttons that switch project. `idle` keeps contrast on any ground.
-export function ProjectTabs({ active, onSelect, className = "", activeClassName, idleClassName }) {
-  return (
-    <div role="group" aria-label="Choose a project" className={`flex flex-wrap items-center font-oswald font-medium ${className}`}>
-      {projects.map((project, index) => (
-        <button
-          key={project.title}
-          type="button"
-          aria-pressed={index === active}
-          onClick={() => onSelect(index)}
-          className={`min-h-11 cursor-pointer text-left transition-colors duration-300 ${
-            index === active ? activeClassName : idleClassName
-          }`}
-        >
-          {project.title}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-export function scrollToY(top) {
-  if (window.__lenis) window.__lenis.scrollTo(top);
-  else window.scrollTo({ top });
-}
-

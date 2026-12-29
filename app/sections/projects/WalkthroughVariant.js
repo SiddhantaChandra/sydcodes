@@ -1,154 +1,204 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "framer-motion";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { motion, useMotionValue, useTransform } from "framer-motion";
+import { ArrowDown, ArrowUpRight, Cards, Code, Newspaper, Brain, Plus } from "@phosphor-icons/react";
 import { projects } from "./data";
-import { EASE, Highlights, INTRO, ProjectLinks, ProjectTabs, SHOT_RATIO, TechTags, scrollToY } from "./shared";
+import { ProjectDetails, Screenshot } from "./shared";
+import styles from "./Walkthrough.module.css";
 
-// Full width, then a pair, then full width again; a leftover single goes full width.
-const isWide = (index, total) => index % 3 === 0 || (index % 3 === 1 && index === total - 1);
+const icons = [Cards, Newspaper, Brain];
+const count = projects.length;
 
-const rise = {
-  hidden: { opacity: 0, y: 32 },
-  shown: (delay) => ({ opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE, delay } }),
-};
-const settle = {
-  hidden: { scale: 1.08 },
-  shown: (delay) => ({ scale: 1, transition: { duration: 0.9, ease: EASE, delay } }),
-};
-
-// Fades and lifts its content the first time it scrolls into view. Reduced motion keeps only the fade.
-function Reveal({ delay = 0, children, ...props }) {
+function Heading() {
   return (
-    <MotionConfig reducedMotion="user">
-      <motion.div {...props} custom={delay} variants={rise} initial="hidden" whileInView="shown" viewport={{ once: true, amount: 0.15 }}>
-        {children}
-      </motion.div>
-    </MotionConfig>
+    <header className={styles.intro}>
+      <Code aria-hidden weight="light" />
+      <motion.h2 aria-label="A look inside my projects" initial="rest" whileInView="shown" viewport={{ amount: 0.2, once: true }}>
+        {["A look", "inside my", "projects"].map((line, index) => (
+          <span key={line}>
+            <motion.span
+              variants={{ rest: { y: "105%" }, shown: { y: 0 } }}
+              transition={{ duration: 0.72, delay: index * 0.09, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {line}
+            </motion.span>
+          </span>
+        ))}
+      </motion.h2>
+    </header>
+  );
+}
+
+function ProjectTitle({ title }) {
+  return (
+    <h3 aria-label={title} className={styles.title}>
+      {title.split(" ").map((word, i) => (
+        <Fragment key={word}>
+          {i > 0 && " "}
+          <span aria-hidden>
+            {Array.from(word, (letter, j) => (
+              <span key={j} style={{ animationDelay: ((j * 7 + i * 3) % 11) * 21 + "ms" }}>
+                {letter}
+              </span>
+            ))}
+          </span>
+        </Fragment>
+      ))}
+    </h3>
+  );
+}
+
+function ProjectTabs({ active, select }) {
+  const [vertical, setVertical] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 767px) and ((min-height: 601px) or (orientation: portrait))");
+    const update = () => setVertical(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  function handleKey(event) {
+    const next = {
+      ArrowDown: (active + 1) % count,
+      ArrowRight: (active + 1) % count,
+      ArrowUp: (active + count - 1) % count,
+      ArrowLeft: (active + count - 1) % count,
+      Home: 0,
+      End: count - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    event.currentTarget.children[next].focus({ preventScroll: true });
+    select(next);
+  }
+
+  return (
+    <div className={styles.tabs} role="tablist" aria-label="Projects"
+      aria-orientation={vertical ? "vertical" : "horizontal"} onKeyDown={handleKey}>
+      {projects.map((project, index) => {
+        const Icon = icons[index];
+        return (
+          <button key={project.title} id={`project-tab-${index}`} type="button" role="tab"
+            aria-controls="project-view" aria-label={project.title}
+            aria-selected={index === active} tabIndex={index === active ? 0 : -1}
+            onClick={() => select(index)}>
+            <Icon aria-hidden weight="light" />
+            <span>{project.tab}</span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
 export default function WalkthroughVariant() {
-  const chapterRefs = useRef([]);
+  const track = useRef(null);
   const [active, setActive] = useState(0);
-  const reduceMotion = useReducedMotion();
+  const [frame, setFrame] = useState(0);
+  const [details, setDetails] = useState(null);
+  const progress = useMotionValue(0);
   const project = projects[active];
+  const Icon = icons[active];
 
-  // The active project is whichever chapter crosses the middle of the screen.
+  // Only the progress line and camera move on each tick. React updates at frame boundaries.
+  const zoom = useTransform(progress, [0, 0.5, 1], [0.96, 1.035, 0.96]);
+  const tilt = useTransform(progress, [0, 1], [4, -4]);
+
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(chapterRefs.current.indexOf(entry.target));
-        });
-      },
-      { rootMargin: "-50% 0px -50% 0px" },
-    );
-    chapterRefs.current.forEach((chapter) => observer.observe(chapter));
-    return () => observer.disconnect();
-  }, []);
+    const root = track.current;
+    let request;
+    function update() {
+      request = undefined;
+      const distance = root.offsetHeight - root.firstElementChild.offsetHeight;
+      if (distance <= 0) return;
+      const position = Math.max(0, Math.min(1, -root.getBoundingClientRect().top / distance)) * count;
+      const index = Math.min(count - 1, Math.floor(position));
+      const local = position - index;
+      const shots = projects[index].images.length;
+      progress.set(local);
+      setActive(index);
+      setFrame(Math.min(shots - 1, Math.floor(local * shots)));
+    }
+    function schedule() {
+      if (request === undefined) request = requestAnimationFrame(update);
+    }
+    const observer = new ResizeObserver(schedule);
+    observer.observe(root);
+    observer.observe(document.body);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    schedule();
+    return () => {
+      cancelAnimationFrame(request);
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [progress]);
 
-  const goTo = (index) => {
-    const top = chapterRefs.current[index].getBoundingClientRect().top + window.scrollY;
-    scrollToY(top - 88);
-  };
+  function select(index) {
+    const root = track.current;
+    const distance = root.offsetHeight - root.firstElementChild.offsetHeight;
+    if (distance <= 0) {
+      setActive(index);
+      setFrame(0);
+      return;
+    }
+    // Move the scroll position directly. Scrubbing intervening screenshots during
+    // a tab switch would flash several unrelated frames before the selected one.
+    const top = window.scrollY + root.getBoundingClientRect().top + distance * (index + 0.025) / count;
+    if (window.__lenis) window.__lenis.scrollTo(top, { immediate: true });
+    else window.scrollTo({ top, behavior: "instant" });
+  }
 
   return (
-    // Desktop only: the background eases into the active project's tint.
-    <section
-      id="projects"
-      style={{ "--tint": project.tint }}
-      className="relative w-full bg-[#0a0a0a] pt-28 pb-20 lg:bg-(--tint) lg:pb-28 lg:transition-colors lg:duration-700"
-    >
-      <Reveal className="mb-8 px-5 lg:mb-14 lg:flex lg:items-end lg:gap-[4vw] lg:pl-[max(3rem,calc((100vw-84rem)/2))]">
-        <h2 className="section-title lg:w-[max(20rem,27vw)] lg:shrink-0">Projects</h2>
-        <p className="mt-4 max-w-md text-base text-primary/80 lg:mt-0">{INTRO}</p>
-      </Reveal>
-      <div className="px-5 lg:grid lg:grid-cols-[minmax(20rem,27vw)_minmax(0,1fr)] lg:gap-[4vw] lg:pr-0 lg:pl-[max(3rem,calc((100vw-84rem)/2))]">
-        <div className="hidden lg:block">
-          <div className="sticky top-22 flex min-h-[calc(100dvh-7rem)] flex-col">
-            <ProjectTabs
-              active={active}
-              onSelect={goTo}
-              className="gap-x-5 text-lg [@media(max-height:800px)]:*:min-h-9"
-              activeClassName="text-primary underline decoration-accent decoration-2 underline-offset-8"
-              idleClassName="text-primary/60 hover:text-primary"
-            />
-            <AnimatePresence initial={false} mode="wait">
-              <motion.div
-                key={project.title}
-                initial={{ opacity: 0, y: reduceMotion ? 0 : 20 }}
-                animate={{ opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE } }}
-                exit={{ opacity: 0, y: reduceMotion ? 0 : -12, transition: { duration: 0.15 } }}
-                className="mt-4"
-              >
-                <p className="text-xl leading-snug font-medium text-primary [@media(max-height:800px)]:text-lg">{project.description}</p>
-                <Highlights project={project} className="mt-4 text-[0.9375rem] leading-normal text-primary/80 marker:text-accent [@media(max-height:800px)]:space-y-1.5 [@media(max-height:800px)]:text-sm" />
-                <ProjectLinks project={project} className="mt-5" />
-              </motion.div>
-            </AnimatePresence>
-            <TechTags
-              tech={project.tech}
-              className="mt-auto min-h-30 content-start pt-6 [@media(max-height:800px)]:gap-1.5 [@media(max-height:800px)]:pt-4"
-              tagClassName="border-primary/20 bg-[#1a1a1a] text-primary/90 [@media(max-height:800px)]:px-2 [@media(max-height:800px)]:py-1"
-            />
+    <section id="projects" aria-label="Projects" className={styles.section}>
+      <Heading />
+      <div className={styles.track} ref={track}>
+        <div className={styles.stage}>
+          <ProjectTabs active={active} select={select} />
+          <div role="tabpanel" id="project-view" aria-labelledby={`project-tab-${active}`} className={styles.panel}>
+            <ArrowDown className={styles.cue} aria-hidden />
+            <div className={styles.counter} aria-hidden>
+              <span>{active + 1}</span><span>of {count}</span>
+              <Icon weight="light" key={active} />
+              <span>{project.type}</span>
+            </div>
+            <button className={styles.preview} type="button" onClick={() => setDetails({ project, frame })}
+              aria-label={`View ${project.title} screenshots and details`} aria-haspopup="dialog">
+              <motion.span className={styles.camera} data-paired={!project.images[0].mobile}
+                style={{ scale: zoom, rotateX: tilt }}>
+                {project.images.map((shot, i) => (
+                  <span key={shot.src} className={styles.shot} data-current={frame === i}
+                    data-following={i === (frame + 1) % project.images.length}>
+                    <Screenshot shot={shot} />
+                  </span>
+                ))}
+              </motion.span>
+            </button>
+            <ProjectTitle key={project.title} title={project.title} />
+            <div className={styles.actions}>
+              <button type="button" aria-haspopup="dialog" onClick={() => setDetails({ project, frame })}>
+                Details <Plus aria-hidden />
+              </button>
+              <a href={project.live} target="_blank" rel="noreferrer">Live site <ArrowUpRight aria-hidden /></a>
+            </div>
+            <div className={styles.meter} aria-hidden>
+              {projects.map((item, index) => (
+                <span key={item.title}>
+                  {active === index && <motion.i style={{ "--progress": progress }} />}
+                </span>
+              ))}
+            </div>
+            <a className={styles.skip} href="#expertise" aria-label="Skip to technical expertise">
+              <ArrowDown aria-hidden />
+            </a>
           </div>
         </div>
-
-        {/* Phones keep one tray of icons under the navbar that reshuffles per chapter. */}
-        <div className="sticky top-19 z-20 -mx-5 mb-6 bg-[#0a0a0a] px-5 py-2.5 lg:hidden">
-          <TechTags tech={project.tech} iconsOnly />
-        </div>
-
-        <div className="space-y-20 lg:space-y-32">
-          {projects.map((chapter, chapterIndex) => (
-            <article
-              key={chapter.title}
-              aria-label={chapter.title}
-              ref={(node) => {
-                chapterRefs.current[chapterIndex] = node;
-              }}
-            >
-              <Reveal>
-                <h3 className="mb-4 font-oswald text-4xl leading-none font-semibold text-balance text-primary uppercase lg:mb-6 lg:text-[clamp(3rem,5vw,5.5rem)] lg:tracking-[-0.015em]">
-                  {chapter.title}
-                </h3>
-              </Reveal>
-              <Reveal className="mb-6 lg:hidden">
-                <p className="text-lg leading-snug font-medium text-primary">{chapter.description}</p>
-                <Highlights project={chapter} className="mt-4 text-[0.9375rem] leading-relaxed text-primary/80 marker:text-accent" />
-                <p className="mt-4 text-sm leading-relaxed text-primary/75">Built with {chapter.tech.join(", ")}.</p>
-                <ProjectLinks project={chapter} className="mt-5" />
-              </Reveal>
-              <div className="grid grid-cols-2 gap-2 lg:gap-3">
-                {chapter.images.map((image, index) => (
-                  <Reveal
-                    key={image.src}
-                    // The right-hand shot of a pair follows the left one.
-                    delay={index % 3 === 2 ? 0.1 : 0}
-                    className={`relative overflow-hidden rounded-lg bg-[#1a1a1a] lg:rounded-r-none ${
-                      isWide(index, chapter.images.length) ? "col-span-2" : "lg:odd:rounded-r-lg"
-                    }`}
-                    style={{ aspectRatio: SHOT_RATIO }}
-                  >
-                    <motion.div custom={index % 3 === 2 ? 0.1 : 0} variants={settle} className="absolute inset-0">
-                      <Image
-                        src={image}
-                        alt={`${chapter.title} screenshot ${index + 1}`}
-                        fill
-                        unoptimized
-                        loading="lazy"
-                        className="object-cover object-top"
-                      />
-                    </motion.div>
-                  </Reveal>
-                ))}
-              </div>
-            </article>
-          ))}
-        </div>
       </div>
+      {details && <ProjectDetails {...details} close={() => setDetails(null)} />}
     </section>
   );
 }

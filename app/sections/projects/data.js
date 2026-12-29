@@ -1,9 +1,3 @@
-import slaysuki1 from "@/public/project-image/slaysuki/1-opt.webp";
-import slaysuki2 from "@/public/project-image/slaysuki/2-opt.webp";
-import slaysuki3 from "@/public/project-image/slaysuki/3-opt.webp";
-import slaysuki4 from "@/public/project-image/slaysuki/4-opt.webp";
-import slaysuki5 from "@/public/project-image/slaysuki/5-opt.webp";
-import slaysuki6 from "@/public/project-image/slaysuki/6-opt.webp";
 import urmi1 from "@/public/project-image/urmi-portfolio/1-opt.webp";
 import urmi2 from "@/public/project-image/urmi-portfolio/2-opt.webp";
 import urmi3 from "@/public/project-image/urmi-portfolio/3-opt.webp";
@@ -13,10 +7,25 @@ import zestquiz2 from "@/public/project-image/zestquiz/2-opt.webp";
 import zestquiz3 from "@/public/project-image/zestquiz/3-opt.webp";
 import zestquiz4 from "@/public/project-image/zestquiz/4-opt.webp";
 
+const storefront = [
+  ["home", "Storefront and latest singles"],
+  ["singles", "Trading card catalog and filters"],
+  ["product", "Kyogre ex condition and price"],
+  ["accessories", "Accessories catalog"],
+  ["variant", "Horizon slab guard details"],
+  ["guide", "Card condition guide"],
+].map(([name, alt]) => ({
+  src: `/project-image/slaysuki/${name}-1440.webp`,
+  mobile: `/project-image/slaysuki/${name}-390.webp`,
+  width: 2880,
+  height: 1800,
+  alt,
+}));
+
 export const projects = [
   {
     title: "Slaysuki TCG",
-    tint: "#15100a",
+    tab: "Slaysuki TCG",
     type: "E-commerce",
     description: "Full-stack trading card marketplace, built end to end and still in progress.",
     highlights: [
@@ -27,11 +36,11 @@ export const projects = [
     ],
     tech: ["TypeScript", "Next.js", "React", "NestJS", "PostgreSQL", "Prisma ORM", "Tailwind CSS", "TanStack Query", "Redis", "BullMQ", "Cloudflare R2", "Razorpay", "Shiprocket"],
     live: "https://www.slaysuki.com/",
-    images: [slaysuki1, slaysuki2, slaysuki3, slaysuki4, slaysuki5, slaysuki6],
+    images: storefront,
   },
   {
     title: "Journalist Portfolio & CMS",
-    tint: "#0a1216",
+    tab: "Journalist Portfolio",
     type: "Client Work",
     description: "A full-stack portfolio and blogging platform for a journalist.",
     highlights: [
@@ -47,7 +56,7 @@ export const projects = [
   },
   {
     title: "ZestQuiz",
-    tint: "#110c1b",
+    tab: "ZestQuiz",
     type: "AI Platform",
     description: "A quiz platform with AI-powered generation and performance tracking.",
     highlights: [
@@ -62,27 +71,3 @@ export const projects = [
     images: [zestquiz1, zestquiz2, zestquiz3, zestquiz4],
   }
 ];
-
-export const techIcons = {
-  "Next.js": "nextjs.svg",
-  React: "react.svg",
-  NestJS: "nestjs.svg",
-  TypeScript: "typescript.svg",
-  JavaScript: "javascript.svg",
-  PostgreSQL: "postgresql.svg",
-  Supabase: "supabase.svg",
-  "Prisma ORM": "prisma.svg",
-  Prisma: "prisma.svg",
-  Redis: "redis.svg",
-  "TanStack Query": "reactquery.svg",
-  "Tailwind CSS": "tailwind.svg",
-  Tailwind: "tailwind.svg",
-  BullMQ: "bullmq.png",
-  "Cloudflare R2": "cloudflare-r2.svg",
-  Razorpay: "razorpay.svg",
-  Shiprocket: "shiprocket.png",
-  BlockNote: "blocknote.svg",
-  "JWT Authentication": "jsonwebtokens.svg",
-  "DeepSeek API": "deepseek.svg",
-  Docker: "docker.svg",
-};
