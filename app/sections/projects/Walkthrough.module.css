@@ -1,6 +1,6 @@
 .section {
   --ink: #252525;
-  --paper: #e5e3e1;
+  --paper: #e3e3e1;
   --signal: #fb5948;
   --ease: cubic-bezier(.16, 1, .3, 1);
   --radius: clamp(14px, 1.2vw, 24px);
@@ -55,7 +55,7 @@
   background: #101010;
   /* Keep the artwork's torn edge across the panel independently of the photo's zoom. */
   mask: var(--skyline) center bottom / 100% 100% no-repeat;
-  color: #f3f2ef;
+  color: #e3e3e1;
   padding: 2.5% 0 clamp(2.4rem, 5vh, 4rem);
 }
 .panel::after {
@@ -88,7 +88,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  color: #f3f2ef;
+  color: #e3e3e1;
 }
 .skip { bottom: .6rem; right: 0; font-size: 22px; border-radius: 50%; }
 .skip:hover { background: #ffffff14; }
@@ -104,7 +104,7 @@
   align-items: center;
   justify-items: center;
   padding: 6px;
-  color: #d3d2d0;
+  color: #e3e3e1;
   font-size: clamp(.625rem, .77vw, .8125rem);
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
@@ -237,7 +237,7 @@
   max-height: 90dvh;
   border-radius: var(--radius);
   background: var(--ink);
-  color: white;
+  color: #e3e3e1;
   overscroll-behavior: contain;
   line-height: 1.65;
 }
@@ -343,7 +343,7 @@
     font-size: clamp(1.15rem, min(2cqw, 3.3vh), 2rem);
     line-height: 1.4;
     text-wrap: balance;
-    color: #e4e2df;
+    color: #e3e3e1;
     animation: appear .45s .15s ease-out both;
   }
   .actions {

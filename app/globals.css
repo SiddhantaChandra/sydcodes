@@ -2,7 +2,7 @@
 
 @theme {
   --color-accent: #c23132;
-  --color-primary: #e7d5c3;
+  --color-primary: #e3e3e1;
   --font-sans: var(
     --font-inter,
     Inter,
@@ -17,7 +17,7 @@
 
 :root {
   --background: #1d1d1d;
-  --foreground: #e7d5c3;
+  --foreground: #e3e3e1;
   --accent: var(--color-accent);
   --font-sans: var(
     --font-inter,
@@ -68,12 +68,12 @@ body {
 
 :root {
   color-scheme: dark;
-  scrollbar-color: rgb(231 213 195 / 0.35) #0a0a0a;
+  scrollbar-color: rgb(227 227 225 / 0.35) #0a0a0a;
 }
 
 ::selection {
   background: var(--color-accent);
-  color: #fff;
+  color: #e3e3e1;
 }
 
 :focus-visible {
@@ -618,12 +618,6 @@ html.lenis body {
   animation: heroGradientLoop 16s ease-in-out infinite;
 }
 
-#home,
-.site-navbar {
-  --color-primary: #e3e3e1;
-  color: var(--color-primary);
-}
-
 .hero-parallax-layer {
   will-change: transform;
 }
@@ -751,3 +745,24 @@ html.lenis body {
 
 }
 
+
+/* Film static over the whole page: one small tile, nudged on the compositor. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: -160px;
+  z-index: 2147483647;
+  pointer-events: none;
+  background: url("/static-tile.png");
+  opacity: 0.045;
+  animation: staticShift 0.3s steps(1) infinite;
+}
+
+@keyframes staticShift {
+  33% { transform: translate(53px, -91px); }
+  66% { transform: translate(-79px, 37px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::after { animation: none; }
+}

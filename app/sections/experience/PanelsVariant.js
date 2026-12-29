@@ -5,6 +5,18 @@ import Image from 'next/image';
 import { educationItems, experienceItems } from './data';
 import styles from './PanelsVariant.module.css';
 
+// One copy per panel, all fixed to the same spot. Each panel clips its own copy,
+// so the title stays put and takes the colours of whatever slides beneath it.
+function JourneyTitle() {
+  return (
+    <div className={styles.journey} aria-hidden="true">
+      <div className="section-content mx-auto w-full max-w-4xl px-5 lg:max-w-6xl lg:px-6 2xl:max-w-7xl">
+        <p className={`section-title ${styles.title}`}>Journey</p>
+      </div>
+    </div>
+  );
+}
+
 export default function PanelsVariant() {
   const sectionRef = useRef(null);
 
@@ -19,11 +31,10 @@ export default function PanelsVariant() {
 
   return (
     <section ref={sectionRef} id="experience" className={styles.section}>
-      <div className={`section-content ${styles.title} mx-auto w-full max-w-4xl px-5 lg:max-w-6xl lg:px-6 2xl:max-w-7xl`}>
-        <h2 className="section-title">Journey</h2>
-      </div>
+      <h2 className="sr-only">Journey</h2>
       {experienceItems.map((item, itemIdx) => (
         <article key={item.company} className={`${styles.panel} ${itemIdx === 0 ? styles.a : styles.b}`}>
+          <JourneyTitle />
           <div className="section-content mx-auto w-full max-w-4xl px-5 lg:max-w-6xl lg:px-6 2xl:max-w-7xl">
             <div className={styles.meta}>
               <Image src={item.companyImg} alt="" width={48} height={48} className={styles.logo} />
@@ -45,6 +56,7 @@ export default function PanelsVariant() {
         </article>
       ))}
       <div className={`${styles.panel} ${styles.c}`}>
+        <JourneyTitle />
         <div className="section-content mx-auto w-full max-w-4xl px-5 lg:max-w-6xl lg:px-6 2xl:max-w-7xl">
           <h3 className={styles.h3}>Education</h3>
           <ul className={styles.edu}>
