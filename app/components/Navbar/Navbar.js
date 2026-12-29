@@ -6,11 +6,9 @@ import Link from 'next/link'
 
 import logoLarge from '@/public/logo-large-opt.webp'
 import logoShort from '@/public/logo-short.webp'
-import menuIcon from '@/public/general-icons/mobile-nav-menu-icon.svg'
-import closeIcon from '@/public/general-icons/x.svg'
+import Icon from '../Icon'
 import linkedinIcon from '@/public/general-icons/linkedin_icon.svg'
 import githubIcon from '@/public/general-icons/github_icon.svg'
-import resumeIcon from '@/public/general-icons/download_resume_icon.svg'
 
 const Navbar = () => {
   const [active, setActive] = useState('home')
@@ -170,12 +168,7 @@ const Navbar = () => {
             aria-controls="mobile-navigation-dialog"
             className="grid h-10 w-10 place-items-center rounded-xl  transition-colors duration-200"
           >
-            <Image
-              src={isMenuOpen ? closeIcon : menuIcon}
-              alt=""
-              aria-hidden="true"
-              className="h-10 w-10"
-            />
+            <Icon key={isMenuOpen ? 'close' : 'menu'} name={isMenuOpen ? 'close' : 'menu'} size={32} />
           </button>
         </div>
 
@@ -202,7 +195,7 @@ const Navbar = () => {
                 aria-label="Close navigation menu"
                 className="grid h-10 w-10 place-items-center rounded-xl  transition-colors duration-200"
               >
-                <Image src={closeIcon} alt="" aria-hidden="true" className="h-10 w-10" />
+                <Icon name="close" size={32} />
               </button>
             </div>
 
@@ -256,7 +249,7 @@ const Navbar = () => {
                 download
                 className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-black border border-black/20 hover:bg-primary/90 transition-colors duration-200"
               >
-                <Image src={resumeIcon} alt="" aria-hidden="true" className="h-4 w-4" />
+                <Icon name="download" size={20} />
                 Download Resume
               </a>
             </div>

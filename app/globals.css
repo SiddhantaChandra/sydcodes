@@ -622,6 +622,37 @@ html.lenis body {
   will-change: transform;
 }
 
+/* Hand-painted sign: the rough edges and the wear are drawn in the two SVGs. */
+.resume-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 13rem;
+  height: 3.5rem;
+  border-radius: 999px;
+  background: url("/general-icons/resume-button.svg?v=2") center / 100% 100% no-repeat;
+  color: var(--color-primary);
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  transition: transform 0.2s;
+}
+
+.resume-button > span {
+  mask: url("/general-icons/resume-wear.svg") center / 100% 100% no-repeat;
+}
+
+.resume-button > span > span {
+  font-size: 1.3em;
+}
+
+.resume-button:hover {
+  transform: rotate(-1.5deg) scale(1.04);
+}
+
 .hero-backdrop {
   /* The road scales with width, so leave more overlap on tall screens. */
   bottom: min(12%, 22vw);
@@ -765,4 +796,11 @@ body::after {
 
 @media (prefers-reduced-motion: reduce) {
   body::after { animation: none; }
+}
+
+/* Animated icons. Display lives here, not inline, so component styles can hide them. */
+:where(i[data-icon]) {
+  display: inline-flex;
+  flex-shrink: 0;
+  font-style: normal;
 }

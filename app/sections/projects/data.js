@@ -45,6 +45,9 @@ export const projects = [
   {
     title: "Slaysuki TCG",
     tab: "Slaysuki TCG",
+    // Tab fill and its text, sampled from the project's own screenshots.
+    color: "#d0fb00",
+    onColor: "#161616",
     type: "E-commerce",
     description: "Full-stack trading card marketplace, built end to end and still in progress.",
     highlights: [
@@ -58,8 +61,10 @@ export const projects = [
     images: storefront,
   },
   {
-    title: "Journalist Portfolio & CMS",
-    tab: "Journalist Portfolio",
+    title: "Mediakit",
+    tab: "Mediakit",
+    color: "#ac2b40",
+    onColor: "#e3e3e1",
     type: "Client Work",
     description: "A full-stack portfolio and blogging platform for a journalist.",
     highlights: [
@@ -76,6 +81,8 @@ export const projects = [
   {
     title: "ZestQuiz",
     tab: "ZestQuiz",
+    color: "#7b2bce",
+    onColor: "#e3e3e1",
     type: "AI Platform",
     description: "A quiz platform with AI-powered generation and performance tracking.",
     highlights: [

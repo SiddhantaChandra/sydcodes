@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, GithubLogo, X } from "@phosphor-icons/react";
+import { GithubLogo } from "@phosphor-icons/react";
+import Icon from "../../components/Icon";
 import styles from "./Walkthrough.module.css";
 
 export function Screenshot({ shot, alt = "" }) {
@@ -48,17 +49,17 @@ export function ProjectDetails({ project, frame, close }) {
       <div>
         <header>
           <h3 id="project-details-title">{project.title}</h3>
-          <button type="button" aria-label="Close details" onClick={() => dialog.current.close()}><X /></button>
+          <button type="button" aria-label="Close details" onClick={() => dialog.current.close()}><Icon name="close" /></button>
         </header>
         <Screenshot shot={shot} alt={shot.alt || `${project.title} screenshot ${index + 1}`} />
         <div className={styles.controls}>
-          <button aria-label="Previous screenshot" type="button" onClick={() => step(-1)}><ArrowLeft /></button>
+          <button aria-label="Previous screenshot" type="button" onClick={() => step(-1)}><Icon name="arrow-left" /></button>
           <span aria-live="polite">{index + 1} / {count}</span>
-          <button aria-label="Next screenshot" type="button" onClick={() => step(1)}><ArrowRight /></button>
+          <button aria-label="Next screenshot" type="button" onClick={() => step(1)}><Icon name="arrow-right" /></button>
         </div>
         <p>{project.description}</p>
         <nav aria-label="Project links">
-          <a href={project.live} target="_blank" rel="noreferrer">Live site <ArrowUpRight /></a>
+          <a href={project.live} target="_blank" rel="noreferrer">Live site <Icon name="arrow-up-right" /></a>
           {project.github && <a href={project.github} target="_blank" rel="noreferrer"><GithubLogo /> GitHub</a>}
         </nav>
         <ul>{project.highlights.map((text) => <li key={text}>{text}</li>)}</ul>

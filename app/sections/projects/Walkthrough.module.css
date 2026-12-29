@@ -118,8 +118,8 @@
 }
 .counter span:first-child { justify-self: start; }
 .counter span:nth-child(2) { justify-self: end; }
-.counter svg, .counter span:last-child { grid-column: 1 / -1; white-space: nowrap; }
-.counter svg { font-size: 2rem; animation: appear .5s var(--ease); }
+.counter [data-icon], .counter span:last-child { grid-column: 1 / -1; white-space: nowrap; }
+.counter [data-icon] { font-size: 2rem; animation: appear .5s var(--ease); }
 
 .preview {
   position: relative;
@@ -187,7 +187,7 @@
   transition: color .2s;
 }
 .actions > :hover, .details a:hover { color: #ffb068; }
-.actions svg { font-size: 1.2em; }
+.actions [data-icon] { font-size: 1.2em; }
 
 .meter {
   position: absolute;
@@ -195,7 +195,7 @@
   bottom: .4rem;
   width: 60%;
   height: 2px;
-  background: var(--signal);
+  background: var(--on-brand);
   transform-origin: left center;
   transform: scaleX(var(--progress));
 }
@@ -227,13 +227,14 @@
   transform: scale(.94, .81);
   transition: transform .45s var(--ease), background .1s var(--ease);
 }
-.tabs svg {
+.tabs [data-icon] {
   font-size: 1.5em;
   transition: transform .45s var(--ease);
 }
-.tabs button[aria-selected="true"] { color: #ffb068; }
-.tabs button[aria-selected="true"]::before { background: var(--ink); transform: none; }
-.tabs button[aria-selected="true"] svg { color: var(--signal); transform: scale(1.1); }
+.tabs button[aria-selected="true"] { color: var(--on-brand); }
+.tabs button[aria-selected="true"]::before { background: var(--brand); transform: none; }
+.tabs button[aria-selected="true"] [data-icon] { transform: scale(1.1); }
+.tabs button:focus-visible { outline-color: currentColor; }
 @media (hover: hover) {
   .tabs button[aria-selected="false"]:hover::before { transform: scale(.98,.93); background: #d0cfce; }
 }
@@ -279,7 +280,7 @@
     border-radius: 0;
     font-size: clamp(1.25rem, 1.8vw, 1.875rem);
   }
-  .tabs svg { display: none; }
+  .tabs [data-icon] { display: none; }
   .tabs button::before {
     background: #bababa;
     transform: none;
@@ -302,7 +303,8 @@
   .stage { container-type: inline-size; }
   .panel {
     grid-template-columns: 56% minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
+    /* Text and buttons sit together, centred beside the gallery. */
+    grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
     column-gap: 4%;
     padding: 3% 4% 5% 3%;
   }
@@ -338,15 +340,17 @@
   .row button:hover img { transform: scale(1.035); }
   .summary {
     display: block;
-    align-self: center;
-    text-align: center;
-    padding-bottom: 2rem;
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: stretch;
+    text-align: left;
   }
+  .title { text-align: left; }
   .title { margin: 0; max-width: none; font-size: min(6cqw, 9.8dvh); }
   .summary p {
     display: block;
     max-width: 30ch;
-    margin: clamp(1.25rem, 3.7vh, 3rem) auto 0;
+    margin: clamp(1.25rem, 3.7vh, 3rem) 0 0;
     font-size: clamp(1.15rem, min(2cqw, 3.3vh), 2rem);
     line-height: 1.4;
     text-wrap: balance;
@@ -354,8 +358,11 @@
     animation: appear .45s .15s ease-out both;
   }
   .actions {
-    width: 90%;
-    justify-content: space-between;
+    grid-column: 2;
+    grid-row: 3;
+    justify-self: start;
+    gap: 2.5rem;
+    margin-top: clamp(1rem, 3vh, 2rem);
   }
   .actions > * { font-size: clamp(1.125rem, 1.8cqw, 1.75rem); }
   .counter {
@@ -368,7 +375,7 @@
     aspect-ratio: auto;
     font-size: .875rem;
   }
-  .counter svg, .counter span:last-child { display: none; }
+  .counter [data-icon], .counter span:last-child { display: none; }
 }
 
 @media (max-width: 1023px) {
@@ -391,7 +398,7 @@
     mask-image: linear-gradient(transparent, black 20%);
   }
   .counter { top: .55rem; right: .55rem; width: 4.75rem; font-size: .56rem; padding: 4px; }
-  .counter svg { font-size: 1.5rem; }
+  .counter [data-icon] { font-size: 1.5rem; }
   .preview { width: 97%; justify-self: center; }
   .title {
     max-width: 100%;
@@ -412,7 +419,7 @@
     text-transform: uppercase;
     letter-spacing: 0;
   }
-  .tabs svg { font-size: 1.5rem; }
+  .tabs [data-icon] { font-size: 1.5rem; }
   .meter {
     inset: 20% .35rem auto auto;
     height: 60%;
@@ -442,7 +449,7 @@
   .tabs { flex-direction: row; }
   .tabs button { flex-direction: row; font-size: .85rem; gap: .3rem; }
   .tabs button span { writing-mode: horizontal-tb; transform: none; text-transform: none; }
-  .tabs svg { font-size: 1.25rem; }
+  .tabs [data-icon] { font-size: 1.25rem; }
 }
 /* Short landscape screens: keep the whole headline clear of the navbar. */
 @media (max-height: 500px) {

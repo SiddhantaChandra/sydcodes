@@ -2,13 +2,13 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useTransform } from "framer-motion";
-import { ArrowDown, ArrowUpRight, Cards, Newspaper, Brain, Plus } from "@phosphor-icons/react";
+import Icon from "../../components/Icon";
 import { projects } from "./data";
 import Eyes from "./Eyes";
 import { ProjectDetails, Screenshot } from "./shared";
 import styles from "./Walkthrough.module.css";
 
-const icons = [Cards, Newspaper, Brain];
+const icons = ["storefront", "newspaper", "quiz"];
 const count = projects.length;
 
 function Heading() {
@@ -108,13 +108,13 @@ function ProjectTabs({ active, select, progress }) {
     <div className={styles.tabs} role="tablist" aria-label="Projects"
       aria-orientation={vertical ? "vertical" : "horizontal"} onKeyDown={handleKey}>
       {projects.map((project, index) => {
-        const Icon = icons[index];
         return (
           <button key={project.title} id={`project-tab-${index}`} type="button" role="tab"
             aria-controls="project-view" aria-label={project.title}
             aria-selected={index === active} tabIndex={index === active ? 0 : -1}
-            onClick={() => select(index)}>
-            <Icon aria-hidden weight="light" />
+            onClick={() => select(index)}
+            style={{ "--brand": project.color, "--on-brand": project.onColor }}>
+            <Icon name={icons[index]} />
             <span>{project.tab}</span>
             {index === active && <motion.i className={styles.meter} aria-hidden style={{ "--progress": progress }} />}
           </button>
@@ -131,7 +131,6 @@ export default function WalkthroughVariant() {
   const [details, setDetails] = useState(null);
   const progress = useMotionValue(0);
   const project = projects[active];
-  const Icon = icons[active];
 
   // Only the progress line and camera move on each tick. React updates at frame boundaries.
   const zoom = useTransform(progress, [0, 0.5, 1], [0.96, 1.035, 0.96]);
@@ -193,7 +192,7 @@ export default function WalkthroughVariant() {
           <div role="tabpanel" id="project-view" aria-labelledby={`project-tab-${active}`} className={styles.panel}>
             <div className={styles.counter} aria-hidden>
               <span>{active + 1}</span><span>of {count}</span>
-              <Icon weight="light" key={active} />
+              <Icon name={icons[active]} key={active} />
               <span>{project.type}</span>
             </div>
             <ProjectGallery key={project.title} project={project} progress={progress} open={setDetails} />
@@ -213,12 +212,12 @@ export default function WalkthroughVariant() {
             </div>
             <div className={styles.actions}>
               <button type="button" aria-haspopup="dialog" onClick={() => setDetails({ project, frame })}>
-                Details <Plus aria-hidden />
+                Details <Icon name="add-remove" />
               </button>
-              <a href={project.live} target="_blank" rel="noreferrer">Live site <ArrowUpRight aria-hidden /></a>
+              <a href={project.live} target="_blank" rel="noreferrer">Live site <Icon name="arrow-up-right" /></a>
             </div>
             <a className={styles.skip} href="#expertise" aria-label="Skip to technical expertise">
-              <ArrowDown aria-hidden />
+              <Icon name="arrow-down" />
             </a>
           </div>
         </div>

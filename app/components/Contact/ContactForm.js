@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { PaperPlaneRight, CheckCircle, WarningCircle } from "@phosphor-icons/react";
+import Icon from "../Icon";
 import { Turnstile } from "@marsidev/react-turnstile";
 
 const STATUS = {
@@ -222,7 +222,7 @@ export default function ContactForm({ animateEntrance = true }) {
           animate={{ opacity: 1, y: 0 }}
           className="mt-5 flex items-center gap-2 rounded-lg bg-green-500/10 px-4 py-3 text-sm font-medium text-green-400"
         >
-          <CheckCircle size={18} weight="fill" />
+          <Icon name="check" size={20} />
           Message sent successfully. I&apos;ll get back to you soon.
         </motion.div>
       )}
@@ -234,7 +234,7 @@ export default function ContactForm({ animateEntrance = true }) {
           animate={{ opacity: 1, y: 0 }}
           className="mt-5 flex items-center gap-2 rounded-lg bg-red-500/10 px-4 py-3 text-sm font-medium text-red-400"
         >
-          <WarningCircle size={18} weight="fill" />
+          <Icon name="warning" size={20} />
           {errorMessage || "Failed to send message. Please try again."}
         </motion.div>
       )}
@@ -246,7 +246,7 @@ export default function ContactForm({ animateEntrance = true }) {
           className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-primary transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? "Sending..." : "Send message"}
-          <PaperPlaneRight size={16} weight="bold" />
+          <Icon name="send" size={20} />
         </button>
       </div>
 

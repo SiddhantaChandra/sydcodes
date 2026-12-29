@@ -3,9 +3,9 @@
 import Image from "next/image";
 import React from "react";
 import { motion } from "framer-motion";
+import Icon from "../Icon";
 
 import textFilled from "@/public/text/siddhanta-filled.svg";
-import resumeIcon from "@/public/general-icons/download_resume_icon.svg";
 
 const HeroText = ({ parallaxStyle }) => {
   return (
@@ -36,10 +36,13 @@ const HeroText = ({ parallaxStyle }) => {
       <a
         href="/SiddhantaChandra_CV.pdf"
         download
-        className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-black hover:bg-primary/90 transition-colors duration-200"
+        aria-label="Download resume"
+        className="resume-button mt-4"
       >
-        <Image src={resumeIcon} alt="" width={16} height={16} className="h-4 w-4" />
-        Download Resume
+        <Icon name="download" size={22} />
+        <span aria-hidden="true">
+          <span>R</span>esume
+        </span>
       </a>
     </motion.div>
   );

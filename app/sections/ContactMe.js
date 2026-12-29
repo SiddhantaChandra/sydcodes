@@ -1,12 +1,7 @@
 "use client";
 
-import {
-  ArrowUpRight,
-  DownloadSimple,
-  EnvelopeSimple,
-  GithubLogo,
-  LinkedinLogo,
-} from "@phosphor-icons/react";
+import { GithubLogo, LinkedinLogo } from "@phosphor-icons/react";
+import Icon from "../components/Icon";
 import ContactForm from "../components/Contact/ContactForm";
 import ScrollScene, { ScrollSceneItem } from "../components/ScrollScene";
 
@@ -16,7 +11,7 @@ const contactLinks = [
     value: "iamsiddhanta.10@gmail.com",
     href: "mailto:iamsiddhanta.10@gmail.com",
     description: "Best for project discussions and direct outreach.",
-    icon: EnvelopeSimple,
+    icon: "mail",
   },
   {
     label: "LinkedIn",
@@ -37,14 +32,16 @@ const contactLinks = [
     value: "SiddhantaChandra_CV.pdf",
     href: "/SiddhantaChandra_CV.pdf",
     description: "Full CV with experience, projects, and education.",
-    icon: DownloadSimple,
+    icon: "download",
   },
 ];
 
 function ContactLink({ item }) {
   const isExternal = item.href.startsWith("http");
   const isDownload = item.href.endsWith(".pdf");
-  const Icon = item.icon;
+  // Brand marks come from Phosphor; the icon set has none.
+  const Brand = typeof item.icon === "string" ? null : item.icon;
+  const tone = "shrink-0 text-primary/75 transition-colors duration-300 group-hover:text-primary";
 
   return (
     <a
@@ -54,11 +51,11 @@ function ContactLink({ item }) {
       download={isDownload ? true : undefined}
       className="group flex h-full items-center gap-4 border-t border-primary/15 py-4 transition-colors duration-300 hover:border-primary/50"
     >
-      <Icon
-        aria-hidden="true"
-        className="shrink-0 text-primary/75 transition-colors duration-300 group-hover:text-primary"
-        size={24}
-      />
+      {Brand ? (
+        <Brand aria-hidden="true" className={tone} size={24} />
+      ) : (
+        <Icon name={item.icon} size={26} className={tone} />
+      )}
       <span className="min-w-0 flex-1">
         <span className="block font-oswald text-xl font-medium leading-tight text-primary">
           {item.label}
@@ -71,11 +68,10 @@ function ContactLink({ item }) {
         </span>
       </span>
       {isDownload ? null : (
-        <ArrowUpRight
-          aria-hidden="true"
+        <Icon
+          name="arrow-up-right"
           className="shrink-0 text-primary/75 transition-[color,transform] duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
-          size={18}
-          weight="bold"
+          size={22}
         />
       )}
     </a>
