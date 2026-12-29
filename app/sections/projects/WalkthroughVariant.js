@@ -2,8 +2,9 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useTransform } from "framer-motion";
-import { ArrowDown, ArrowUpRight, Cards, Code, Newspaper, Brain, Plus } from "@phosphor-icons/react";
+import { ArrowDown, ArrowUpRight, Cards, Newspaper, Brain, Plus } from "@phosphor-icons/react";
 import { projects } from "./data";
+import Eyes from "./Eyes";
 import { ProjectDetails, Screenshot } from "./shared";
 import styles from "./Walkthrough.module.css";
 
@@ -13,12 +14,11 @@ const count = projects.length;
 function Heading() {
   return (
     <header className={styles.intro}>
-      <Code aria-hidden weight="light" />
       <motion.h2 aria-label="A look inside my projects" initial="rest" whileInView="shown" viewport={{ amount: 0.2, once: true }}>
-        {["A look", "inside my", "projects"].map((line, index) => (
-          <span key={line}>
+        {[<>A l<Eyes />k</>, "inside my", "projects"].map((line, index) => (
+          <span key={index}>
             <motion.span
-              variants={{ rest: { y: "105%" }, shown: { y: 0 } }}
+              variants={{ rest: { y: "120%" }, shown: { y: 0 } }}
               transition={{ duration: 0.72, delay: index * 0.09, ease: [0.16, 1, 0.3, 1] }}
             >
               {line}

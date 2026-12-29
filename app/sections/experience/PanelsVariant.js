@@ -70,6 +70,8 @@ export default function PanelsVariant() {
           </ul>
         </div>
       </div>
+      {/* Scroll room that keeps Education pinned while Projects slides over it. */}
+      <div className={styles.hold} aria-hidden="true" />
     </section>
   );
 }

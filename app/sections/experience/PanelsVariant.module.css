@@ -1,4 +1,5 @@
-.section { position: relative; background: #000; color: #e3e3e1; }
+.section { position: relative; margin-bottom: -100svh; background: #000; color: #e3e3e1; }
+.hold { height: 100svh; }
 /* Panels stack on every screen. A panel taller than the viewport scrolls to its end before it sticks. */
 .panel { position: sticky; top: min(0px, calc(100svh - var(--panel-height, 999999px))); min-height: 100svh; display: flex; align-items: center; padding-block: var(--band) 3.5rem; background: var(--bg); color: var(--ink); clip-path: inset(0); }
 .section { --title-top: 5.25rem; --title-size: clamp(2.5rem, 1.75rem + 2.4vw, 4.25rem); --band: calc(var(--title-top) + var(--title-size) * 1.05 + 1rem); }
@@ -7,7 +8,7 @@
 .title { font-size: var(--title-size); color: var(--ink); }
 .a { --bg: #b52b2c; --ink: #e3e3e1; --line: rgb(255 255 255 / 0.4); }
 .b { --bg: #e3e3e1; --ink: #1c100d; --line: rgb(28 16 13 / 0.3); }
-.c { --bg: #0f0f0f; --ink: #e3e3e1; --line: rgb(227 227 225 / 0.2); }
+.c { --bg: #0f0f0f; --ink: #e3e3e1; --line: rgb(227 227 225 / 0.2); align-items: flex-start; }
 .meta { display: flex; align-items: center; gap: 1rem; }
 .logo { width: 3rem; height: 3rem; border-radius: 50%; flex-shrink: 0; }
 .role { font-size: 1.125rem; font-weight: 600; line-height: 1.35; }
