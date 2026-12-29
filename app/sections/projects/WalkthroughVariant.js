@@ -84,8 +84,8 @@ function ProjectGallery({ project, progress, open }) {
 // Phones get three: two phone screens and a desktop screen. Tablets get four, staggered.
 function Collage({ images, current, flipped }) {
   // The data attributes tell the viewer which picture was tapped, and in which version.
-  const phone = (shot) => (
-    <span className={styles.tall} data-shot={images.indexOf(shot)} data-view="phone">
+  const phone = (shot, className = styles.tall) => (
+    <span className={className} data-shot={images.indexOf(shot)} data-view="phone">
       <Screenshot shot={shot.mobile} />
     </span>
   );
@@ -100,8 +100,13 @@ function Collage({ images, current, flipped }) {
     const [a, b, c, d] = images.slice(set * 2, set * 2 + 4);
     return (
       <span key={set} className={styles.shot} data-current={current === set}>
-        <span className={styles.collage} data-flipped={flipped}>
-          <span className={styles.phones}>{phone(first)}{phone(second)}</span>
+        <span className={styles.collage} data-flipped={flipped}
+          style={{ "--a": first.mobile.width / first.mobile.height }}>
+          <span className={styles.phones}>
+            {phone(first)}{phone(second)}
+            {/* Shown only where two would leave a wide gap between them. */}
+            {phone(images[(set * 3 + 3) % images.length], `${styles.tall} ${styles.third}`)}
+          </span>
           {desktop(wide)}
         </span>
         <span className={styles.mosaic} data-flipped={flipped}>
@@ -259,7 +264,8 @@ export default function WalkthroughVariant() {
                   </span>
                 ))}
               </motion.span>
-              <motion.span className={styles.collages} style={{ scale: zoom, rotateX: tilt }}>
+              {/* Keyed so a new project starts clean, with nothing left to fade out. */}
+              <motion.span key={project.title} className={styles.collages} style={{ scale: zoom, rotateX: tilt }}>
                 <Collage images={project.images} current={frame < 3 ? 0 : 1} flipped={active === 1} />
               </motion.span>
             </button>
