@@ -40,7 +40,7 @@ export default function PanelsVariant() {
               <Image src={item.companyImg} alt="" width={48} height={48} className={styles.logo} />
               <div>
                 <h3 className={styles.role}>{item.role}</h3>
-                <p>{item.company} • <span className="whitespace-nowrap">{item.period}</span></p>
+                <p>{item.company}<span className={styles.dot}> • </span><span className={`whitespace-nowrap ${styles.period}`}>{item.period}</span></p>
               </div>
             </div>
             <p className={styles.say}>{item.intro}</p>
