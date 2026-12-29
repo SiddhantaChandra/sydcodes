@@ -2,10 +2,11 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useTransform } from "framer-motion";
-import { ArrowDown, ArrowRight, Cards, Newspaper, Brain, Plus } from "@phosphor-icons/react";
+import { ArrowDown, ArrowRight, Cards, Newspaper, Brain } from "@phosphor-icons/react";
+import Link from "next/link";
 import { projects } from "./data";
 import Eyes from "./Eyes";
-import { ProjectDetails, Screenshot } from "./shared";
+import { PictureViewer, Screenshot } from "./shared";
 import styles from "./Walkthrough.module.css";
 
 const icons = [Cards, Newspaper, Brain];
@@ -82,11 +83,16 @@ function ProjectGallery({ project, progress, open }) {
 // Upright phones and tablets see several captures at once, in two sets that scrolling moves between.
 // Phones get three: two phone screens and a desktop screen. Tablets get four, staggered.
 function Collage({ images, current, flipped }) {
+  // The data attributes tell the viewer which picture was tapped, and in which version.
   const phone = (shot) => (
-    <span className={styles.tall}><Screenshot shot={shot.mobile} /></span>
+    <span className={styles.tall} data-shot={images.indexOf(shot)} data-view="phone">
+      <Screenshot shot={shot.mobile} />
+    </span>
   );
   const desktop = (shot) => (
-    <span className={styles.wide}><Screenshot shot={{ ...shot, mobile: undefined }} /></span>
+    <span className={styles.wide} data-shot={images.indexOf(shot)} data-view="desktop">
+      <Screenshot shot={{ ...shot, mobile: undefined }} />
+    </span>
   );
   return [0, 1].map((set) => {
     const [first, second, wide] = images.slice(set * 3, set * 3 + 3);
@@ -214,10 +220,25 @@ export default function WalkthroughVariant() {
     else window.scrollTo({ top, behavior: "instant" });
   }
 
+  // Open the viewer on the picture that was tapped. Keyboard use and taps between
+  // pictures fall back to the current one.
+  function openViewer(event) {
+    const tapped = event.target.tagName === "IMG" && event.target.closest("[data-shot]");
+    if (!tapped) return setDetails({ project, frame });
+    const index = Number(tapped.dataset.shot);
+    const images = project.images.map((shot, i) => {
+      if (i !== index) return shot;
+      return tapped.dataset.view === "phone"
+        ? { ...shot.mobile, alt: shot.alt }
+        : { ...shot, mobile: undefined };
+    });
+    setDetails({ project: { ...project, images }, frame: index });
+  }
+
   return (
     <section id="projects" aria-label="Projects" className={styles.section}>
       <Heading />
-      <div className={styles.track} ref={track}>
+      <div className={styles.track} ref={track} style={{ "--projects": count }}>
         <div className={`projects-stage lg:max-w-6xl 2xl:max-w-7xl ${styles.stage}`}>
           <ProjectTabs active={active} select={select} progress={progress} />
           {/* Takes the place of the tabs on phones: progress through all the projects. */}
@@ -229,8 +250,8 @@ export default function WalkthroughVariant() {
               <span>{active + 1}</span><span>of {count}</span>
             </div>
             <ProjectGallery key={project.title} project={project} progress={progress} open={setDetails} />
-            <button className={styles.preview} type="button" onClick={() => setDetails({ project, frame })}
-              aria-label={`View ${project.title} screenshots and details`} aria-haspopup="dialog">
+            <button className={styles.preview} type="button" onClick={openViewer}
+              aria-label={`View ${project.title} screenshots`} aria-haspopup="dialog">
               <motion.span className={styles.camera} style={{ scale: zoom, rotateX: tilt }}>
                 {project.images.map((shot, i) => (
                   <span key={shot.src} className={styles.shot} data-current={frame === i}>
@@ -247,9 +268,7 @@ export default function WalkthroughVariant() {
               <p>{project.description}</p>
             </div>
             <div className={styles.actions}>
-              <button type="button" aria-haspopup="dialog" onClick={() => setDetails({ project, frame })}>
-                Details <Plus aria-hidden />
-              </button>
+              <Link href={`/projects/${project.slug}`}>Details <ArrowRight aria-hidden /></Link>
               <a href={project.live} target="_blank" rel="noreferrer">Live site <ArrowRight aria-hidden /></a>
             </div>
             <a className={styles.skip} href="#expertise" aria-label="Skip to technical expertise">
@@ -258,7 +277,7 @@ export default function WalkthroughVariant() {
           </div>
         </div>
       </div>
-      {details && <ProjectDetails {...details} close={() => setDetails(null)} />}
+      {details && <PictureViewer {...details} close={() => setDetails(null)} />}
     </section>
   );
 }

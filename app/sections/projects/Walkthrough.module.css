@@ -38,7 +38,7 @@
 .eyes { display: inline-block; width: .944em; height: .74em; margin-inline: .01em .035em; vertical-align: -.007em; }
 .eyes svg { display: block; overflow: visible; }
 
-.track { height: calc(700svh + 100dvh); }
+.track { height: calc(var(--projects, 3) * 233svh + 100dvh); }
 .stage {
   position: sticky;
   top: 0;
@@ -131,6 +131,8 @@
   transform: translateY(-5%) scale(.94);
   transition: opacity .28s, transform .5s var(--ease);
 }
+/* Hidden pictures are stacked over the visible ones and must not catch taps. */
+.shot[data-current="false"] { pointer-events: none; }
 .shot[data-current="true"] {
   opacity: 1;
   transform: none;
@@ -166,8 +168,8 @@
 @keyframes appear {
   from { opacity: 0; transform: translateY(.08em); }
 }
-.actions, .details nav { display: flex; gap: 1.5rem; }
-.actions > *, .details a {
+.actions { display: flex; gap: 1.5rem; }
+.actions > * {
   display: inline-flex;
   gap: .4rem;
   align-items: center;
@@ -176,7 +178,7 @@
   font-weight: 500;
   transition: color .2s;
 }
-.actions > :hover, .details a:hover { color: #ffb068; }
+.actions > :hover { color: #ffb068; }
 .actions svg { font-size: 1.2em; }
 
 .meter {
@@ -230,36 +232,29 @@
   .tabs button[aria-selected="false"]:hover::before { transform: scale(.98,.93); background: #d0cfce; }
 }
 
-.details {
-  margin: auto;
-  width: min(94vw, 54rem);
-  max-height: 90dvh;
-  border-radius: var(--radius);
-  background: var(--ink);
+.viewer {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 3.75rem 1rem .5rem;
+  background: #0b0b0bf2;
   color: #e3e3e1;
+  overflow: hidden;
   overscroll-behavior: contain;
-  line-height: 1.65;
+  /* Sideways drags are ours; pinch zoom stays with the browser. */
+  touch-action: pinch-zoom;
+  user-select: none;
 }
-.details::backdrop { background: #000b; }
-.details[open] { animation: appear .25s ease-out; }
-.details > div { padding: 0 clamp(1.125rem, 4vw, 3rem) 2rem; }
-.details :is(header, .controls) {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-block: .75rem;
-  font-variant-numeric: tabular-nums;
-}
-.details header { position: sticky; top: 0; background: var(--ink); }
-.details h3 { font-size: clamp(1.5rem, 3.4vw, 3rem); line-height: 1.1; letter-spacing: -.04em; }
-.details button { display: grid; place-items: center; font-size: 1.5rem; min-width: 44px; height: 44px; border-radius: 50%; }
-.details button:hover { background: #fff2; }
-.details img { width: 100%; max-height: 54dvh; object-fit: contain; }
-.details nav { color: #ffb068; margin-block: .5rem; }
-.details ul { list-style: disc; padding-left: 1.2rem; margin-bottom: 1.5rem; }
-.details li { margin-top: .6rem; }
-.details :is(li,p) { max-width: 68ch; text-wrap: pretty; }
+.viewer[open] { display: flex; flex-direction: column; gap: .5rem; animation: appear .25s ease-out; }
+.stageShot { position: relative; flex: 1; min-height: 0; }
+.stageShot picture { position: absolute; inset: 0; display: grid; place-items: center; }
+.stageShot img { position: absolute; max-width: 100%; max-height: 100%; width: auto; height: auto; }
+.viewer button { display: grid; place-items: center; font-size: 1.5rem; min-width: 44px; height: 44px; border-radius: 50%; }
+.viewer button:hover { background: #fff2; }
+.close { position: absolute; top: .75rem; right: .75rem; }
+.controls { display: flex; align-items: center; justify-content: center; gap: 2rem; font-variant-numeric: tabular-nums; }
 
 .gallery, .summary p, .collages, .mosaic { display: none; }
 .summary { display: contents; }
@@ -290,7 +285,7 @@
 }
 @media (min-width: 1024px) and (min-height: 601px) {
   /* Each desktop project is visible in full, so it needs less scroll travel. */
-  .track { height: calc(300svh + 100dvh); }
+  .track { height: calc(var(--projects, 3) * 100svh + 100dvh); }
   .stage { container-type: inline-size; }
   .panel {
     grid-template-columns: 56% minmax(0, 1fr);

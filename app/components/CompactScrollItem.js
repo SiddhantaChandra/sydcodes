@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
 
 const COMPACT_QUERY = "(max-width: 1023.98px)";
@@ -112,6 +112,13 @@ export default function CompactScrollItem({
   ...props
 }) {
   const target = useRef(null);
+  // The tracker measures this element, so it waits for it. Arriving from another
+  // page, the tracker's effects would otherwise run before the ref is set.
+  const [attached, setAttached] = useState(false);
+  const attach = useCallback((node) => {
+    target.current = node;
+    if (node) setAttached(true);
+  }, []);
   const isCompact = useCompactViewport();
   const enabled = useSyncExternalStore(motionStore.subscribe, motionStore.getSnapshot, motionStore.getServerSnapshot);
   const y = useMotionValue(0);
@@ -127,12 +134,12 @@ export default function CompactScrollItem({
     <Element
       {...props}
       {...motionProps}
-      ref={target}
+      ref={attach}
       data-compact-active={enabled}
       className={`compact-scroll-item ${className}`}
     >
       {children}
-      {enabled && <CompactScrollTracker target={target} preset={preset} values={values} />}
+      {enabled && attached && <CompactScrollTracker target={target} preset={preset} values={values} />}
     </Element>
   );
 }

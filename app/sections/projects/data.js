@@ -31,18 +31,20 @@ const portfolio = gallery("urmi-portfolio", [
   ["articles", "Carousel of published entertainment articles"],
 ]);
 
-// The admin tables overflow at the narrower catalog viewport.
-const quizzes = gallery("zestquiz", [
-  ["dark", "ZestQuiz catalog with topic filters", 640, 1100],
-  ["science", "Science quizzes filtered by category", 640, 1100],
-  ["form", "AI quiz generator with topic and question count fields", 1100, 1200],
-  ["manual", "Manual quiz and question editor", 1100, 1200],
-  ["preview", "Preview of a Kolkata quiz with the correct answer highlighted", 1100, 1200],
-  ["dashboard", "Admin dashboard with quiz totals and recent quizzes", 1100, 1200],
-]);
+// ZestQuiz is hidden for now: uncomment this and its entry in `projects` to bring it back.
+// // The admin tables overflow at the narrower catalog viewport.
+// const quizzes = gallery("zestquiz", [
+//   ["dark", "ZestQuiz catalog with topic filters", 640, 1100],
+//   ["science", "Science quizzes filtered by category", 640, 1100],
+//   ["form", "AI quiz generator with topic and question count fields", 1100, 1200],
+//   ["manual", "Manual quiz and question editor", 1100, 1200],
+//   ["preview", "Preview of a Kolkata quiz with the correct answer highlighted", 1100, 1200],
+//   ["dashboard", "Admin dashboard with quiz totals and recent quizzes", 1100, 1200],
+// ]);
 
 export const projects = [
   {
+    slug: "slaysuki",
     title: "Slaysuki TCG",
     tab: "Slaysuki TCG",
     // Tab fill and its text, sampled from the project's own screenshots.
@@ -61,6 +63,7 @@ export const projects = [
     images: storefront,
   },
   {
+    slug: "mediakit",
     title: "Mediakit",
     tab: "Mediakit",
     color: "#ac2b40",
@@ -78,22 +81,23 @@ export const projects = [
     live: "https://www.urmichakraborty.com/",
     images: portfolio,
   },
-  {
-    title: "ZestQuiz",
-    tab: "ZestQuiz",
-    color: "#7b2bce",
-    onColor: "#e3e3e1",
-    type: "AI Platform",
-    description: "A quiz platform with AI-powered generation and performance tracking.",
-    highlights: [
-      "Quiz creation and management with an admin dashboard and JWT-based role authentication",
-      "Results and analytics for quiz attempts",
-      "Automated quiz generation using the DeepSeek API",
-      "Separate AI chat support feature with REST APIs and persistent conversation history",
-    ],
-    tech: ["TypeScript", "Next.js", "React", "NestJS", "PostgreSQL", "Prisma ORM", "JWT Authentication", "DeepSeek API", "Tailwind CSS", "Docker"],
-    github: "https://github.com/SiddhantaChandra/ZestQuiz",
-    live: "https://zest-quiz.vercel.app/",
-    images: quizzes,
-  }
+//   {
+//     slug: "zestquiz",
+//     title: "ZestQuiz",
+//     tab: "ZestQuiz",
+//     color: "#7b2bce",
+//     onColor: "#e3e3e1",
+//     type: "AI Platform",
+//     description: "A quiz platform with AI-powered generation and performance tracking.",
+//     highlights: [
+//       "Quiz creation and management with an admin dashboard and JWT-based role authentication",
+//       "Results and analytics for quiz attempts",
+//       "Automated quiz generation using the DeepSeek API",
+//       "Separate AI chat support feature with REST APIs and persistent conversation history",
+//     ],
+//     tech: ["TypeScript", "Next.js", "React", "NestJS", "PostgreSQL", "Prisma ORM", "JWT Authentication", "DeepSeek API", "Tailwind CSS", "Docker"],
+//     github: "https://github.com/SiddhantaChandra/ZestQuiz",
+//     live: "https://zest-quiz.vercel.app/",
+//     images: quizzes,
+//   }
 ];
