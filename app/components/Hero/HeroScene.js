@@ -72,7 +72,7 @@ const HeroScene = ({ parallaxStyle }) => {
 
   return (
     <motion.div
-      className="hero-parallax-layer relative isolate h-screen w-full overflow-hidden"
+      className="hero-parallax-layer relative isolate h-screen min-h-[40rem] w-full overflow-hidden"
       style={parallaxStyle}
     >
       <picture>

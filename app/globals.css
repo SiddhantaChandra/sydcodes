@@ -618,8 +618,26 @@ html.lenis body {
   animation: heroGradientLoop 16s ease-in-out infinite;
 }
 
+#home,
+.site-navbar {
+  --color-primary: #e3e3e1;
+  color: var(--color-primary);
+}
+
 .hero-parallax-layer {
   will-change: transform;
+}
+
+.hero-backdrop {
+  /* The road scales with width, so leave more overlap on tall screens. */
+  bottom: min(12%, 22vw);
+}
+
+.hero-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 38% at 50% 44%, rgb(15 10 8 / 45%), transparent);
 }
 
 .hero-text2-wrap {

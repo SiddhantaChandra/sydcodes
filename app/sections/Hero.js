@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import {
   useMotionValue,
   useReducedMotion,
@@ -14,71 +14,22 @@ const Hero = () => {
   const heroRef = useRef(null);
   const prefersReducedMotion = useReducedMotion();
 
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
   const scrollProgress = useMotionValue(0);
 
-  const smoothPointerX = useSpring(pointerX, {
-    stiffness: 90,
-    damping: 22,
-    mass: 0.45,
-  });
-  const smoothPointerY = useSpring(pointerY, {
-    stiffness: 90,
-    damping: 22,
-    mass: 0.45,
-  });
   const smoothScroll = useSpring(scrollProgress, {
     stiffness: 70,
     damping: 20,
     mass: 0.55,
   });
 
-  const textMouseX = useTransform(smoothPointerX, [-1, 1], [-6, 6]);
-  const textMouseY = useTransform(smoothPointerY, [-1, 1], [-4, 4]);
   const textScrollY = useTransform(smoothScroll, [-1, 1], [-10, 10]);
-  const textPointerRotate = useTransform(smoothPointerX, [-1, 1], [-0.25, 0.25]);
   const textScrollRotate = useTransform(smoothScroll, [-1, 1], [-0.15, 0.15]);
 
-  const sceneMouseX = useTransform(smoothPointerX, [-1, 1], [-3, 3]);
-  const sceneMouseY = useTransform(smoothPointerY, [-1, 1], [-2, 2]);
   const sceneScrollY = useTransform(smoothScroll, [-1, 1], [-4, 4]);
-
-  const textOffsetY = useTransform(
-    () => textMouseY.get() + textScrollY.get(),
-  );
-  const textRotate = useTransform(
-    () => textPointerRotate.get() + textScrollRotate.get(),
-  );
-  const sceneOffsetY = useTransform(
-    () => sceneMouseY.get() + sceneScrollY.get(),
-  );
-
-  const handlePointerMove = useCallback(
-    (event) => {
-      if (prefersReducedMotion || !heroRef.current) {
-        return;
-      }
-
-      const rect = heroRef.current.getBoundingClientRect();
-      const normalizedX = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
-      const normalizedY = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-
-      pointerX.set(Math.max(-1, Math.min(1, normalizedX)));
-      pointerY.set(Math.max(-1, Math.min(1, normalizedY)));
-    },
-    [pointerX, pointerY, prefersReducedMotion],
-  );
-
-  const resetPointer = useCallback(() => {
-    pointerX.set(0);
-    pointerY.set(0);
-  }, [pointerX, pointerY]);
 
   useEffect(() => {
     if (prefersReducedMotion) {
       scrollProgress.set(0);
-      resetPointer();
       return;
     }
 
@@ -105,31 +56,33 @@ const Hero = () => {
       window.removeEventListener("scroll", updateScrollProgress);
       window.removeEventListener("resize", updateScrollProgress);
     };
-  }, [prefersReducedMotion, resetPointer, scrollProgress]);
+  }, [prefersReducedMotion, scrollProgress]);
 
   const textParallax = prefersReducedMotion
     ? undefined
-    : {
-        x: textMouseX,
-        y: textOffsetY,
-        rotate: textRotate,
-      };
-
-  const sceneParallax = prefersReducedMotion
-    ? undefined
-    : {
-        x: sceneMouseX,
-        y: sceneOffsetY,
-      };
+    : { y: textScrollY, rotate: textScrollRotate };
+  const sceneParallax = prefersReducedMotion ? undefined : { y: sceneScrollY };
 
   return (
     <section
       ref={heroRef}
-      className="relative overflow-x-clip bg-black"
+      className="relative overflow-x-clip bg-[#171310]"
       id="home"
-      onPointerMove={handlePointerMove}
-      onPointerLeave={resetPointer}
     >
+      {/* Keep the original WebPs intact. The road covers the lower 12% at 16:9. */}
+      <picture className="hero-backdrop pointer-events-none absolute inset-x-0 top-0 select-none">
+        <img
+          src="/scene/hero/background-1920x949.webp"
+          srcSet="/scene/hero/background-1280x633.webp 1280w,
+                  /scene/hero/background-1920x949.webp 1920w,
+                  /scene/hero/background-2560x1265.webp 2560w,
+                  /scene/hero/background-3840x1898.webp 3840w"
+          sizes="(min-aspect-ratio: 16/9) 100vw, 178vh"
+          alt=""
+          fetchPriority="high"
+          className="h-full w-full object-cover object-[59%_center] sm:object-center"
+        />
+      </picture>
       <HeroText parallaxStyle={textParallax} />
       <HeroScene parallaxStyle={sceneParallax} />
 

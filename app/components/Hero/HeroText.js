@@ -13,7 +13,7 @@ const HeroText = ({ parallaxStyle }) => {
       className="hero-parallax-layer absolute inset-0 z-20 flex flex-col -top-35 items-center justify-center text-center select-none"
       style={parallaxStyle}
     >
-      <span className="mb-4 inline-flex items-center rounded-full border border-accent/30 bg-accent/10 px-4 py-1 text-sm font-medium tracking-wide text-accent">
+      <span className="mb-4 inline-flex items-center rounded-full border border-accent/30 bg-[#30191a]/90 px-4 py-1 text-sm font-medium tracking-wide text-[#ff8076]">
         Fullstack Developer
       </span>
       <h1 className="mb-2">
@@ -30,7 +30,7 @@ const HeroText = ({ parallaxStyle }) => {
           />
         </span>
       </h1>
-      <p className="max-w-xl lg:max-w-2xl text-base md:text-lg lg:text-xl text-white px-4 mb-2 drop-shadow-lg">
+      <p className="max-w-xl lg:max-w-2xl text-base md:text-lg lg:text-xl px-4 mb-2 drop-shadow-lg">
         Full-stack developer in Kolkata who likes solid backends and interfaces with a bit of play in them.
       </p>
       <a

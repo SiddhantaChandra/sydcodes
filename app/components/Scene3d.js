@@ -373,7 +373,7 @@ const Scene3d = ({ distance, speed, yaxis, zoom }) => {
   return (
     <div
       ref={mountRef}
-      style={{ width: "100%", height: "100vh", position: "relative" }}
+      style={{ width: "100%", height: "100%", position: "relative" }}
     >
       <Image
         ref={clickHintRef}
